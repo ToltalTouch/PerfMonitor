@@ -4,6 +4,7 @@
         xmlns:controls="clr-namespace:PerfMonitor.Controls"
         xmlns:views="clr-namespace:PerfMonitor.Views"
         Title="Gerenciador de Tarefas — PerfMonitor"
+        Icon="pack://application:,,,/Assets/app_icon.ico"
         FontFamily="{StaticResource WinFont}"
         Width="1380"
         Height="860"
