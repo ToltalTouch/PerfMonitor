@@ -1,0 +1,302 @@
+<UserControl x:Class="PerfMonitor.Views.SystemCleanerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="{StaticResource WinFont}"
+             Foreground="{DynamicResource TextPrimaryBrush}"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="1.35*" MinHeight="180" />
+            <RowDefinition Height="8" />
+            <RowDefinition Height="0.75*" MinHeight="120" />
+        </Grid.RowDefinitions>
+
+        <!-- ROW 0: Summary & Main Actions -->
+        <Border Grid.Row="0"
+                Background="{DynamicResource CardBgBrush}"
+                BorderBrush="{DynamicResource BorderMainBrush}"
+                BorderThickness="1"
+                CornerRadius="4"
+                Padding="12,10"
+                Margin="0,0,0,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Summary Stats -->
+                <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="3" Padding="10,5" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="ESPAÇO RECUPERÁVEL" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock x:Name="RecoverableSpaceText" Text="—" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="3" Padding="10,5" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="ARQUIVOS ENCONTRADOS" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock x:Name="FilesFoundText" Text="—" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="3" Padding="10,5">
+                        <StackPanel>
+                            <TextBlock Text="LIBERADO NESTA SESSÃO" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock x:Name="FreedSessionText" Text="0 B" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource SuccessIconBrush}" />
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+
+                <!-- Action Buttons -->
+                <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="AnalyzeBtn"
+                            Style="{StaticResource ModernButtonStyle}"
+                            Padding="11,6"
+                            Margin="6,2,6,2"
+                            Click="AnalyzeBtn_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE721;" FontFamily="{StaticResource WinIconFont}" FontSize="11.5"
+                                       VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBlock Text="Analisar" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="SafePresetBtn"
+                            Style="{StaticResource ModernButtonStyle}"
+                            Padding="10,6"
+                            Margin="0,2,6,2"
+                            ToolTip="Marca apenas os itens seguros (mantém logs e processos pesados desmarcados)"
+                            Click="SafePresetBtn_Click">
+                        <TextBlock Text="Seleção Segura" VerticalAlignment="Center" />
+                    </Button>
+
+                    <Button x:Name="SelectAllBtn"
+                            Style="{StaticResource ModernButtonStyle}"
+                            Padding="10,6"
+                            Margin="0,2,6,2"
+                            Click="SelectAllBtn_Click">
+                        <TextBlock Text="Marcar Tudo" VerticalAlignment="Center" />
+                    </Button>
+
+                    <Button x:Name="CleanNowBtn"
+                            Style="{StaticResource ModernButtonStyle}"
+                            Background="{DynamicResource AccentButtonBgBrush}"
+                            BorderBrush="{DynamicResource AccentButtonBorderBrush}"
+                            Foreground="White"
+                            Padding="13,6"
+                            Margin="0,2,0,2"
+                            Click="CleanNowBtn_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xEA99;" FontFamily="{StaticResource WinIconFont}" FontSize="12"
+                                       VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBlock Text="Limpar Selecionados" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </WrapPanel>
+            </Grid>
+        </Border>
+
+        <!-- ROW 1: Admin Notice Banner (only when not elevated) -->
+        <Border Grid.Row="1"
+                x:Name="AdminNoticeBanner"
+                Visibility="Collapsed"
+                Background="{DynamicResource WarningBannerBgBrush}"
+                BorderBrush="{DynamicResource WarningBannerBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="3"
+                Padding="12,7"
+                Margin="0,0,0,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="&#xE7BA;" FontFamily="{StaticResource WinIconFont}" FontSize="13.5"
+                           Foreground="{DynamicResource WarningIconBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource WarningBannerFgBrush}" VerticalAlignment="Center"
+                           Text="Modo Admin necessário para Windows Temp, Prefetch, Windows Update, Logs e Standby Memory." />
+                <Button Grid.Column="2"
+                        Style="{StaticResource ModernButtonStyle}"
+                        Background="{DynamicResource WarningBtnBgBrush}"
+                        BorderBrush="{DynamicResource WarningBtnBorderBrush}"
+                        Foreground="{DynamicResource WarningBtnFgBrush}"
+                        Margin="12,0,0,0"
+                        VerticalAlignment="Center"
+                        Click="RequestAdminBtn_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE83D;" FontFamily="{StaticResource WinIconFont}" FontSize="11.5"
+                                   VerticalAlignment="Center" Margin="0,0,5,0" />
+                        <TextBlock Text="Ativar Admin" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- ROW 2: Live Progress Banner -->
+        <Border Grid.Row="2"
+                x:Name="ProgressBanner"
+                Visibility="Collapsed"
+                Background="{DynamicResource InfoBannerBgBrush}"
+                BorderBrush="{DynamicResource InfoBannerBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="3"
+                Padding="12,7"
+                Margin="0,0,0,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock x:Name="ProgressText" Text="Analisando pastas temporárias..."
+                               FontSize="11.5" Foreground="{DynamicResource InfoBannerFgBrush}" Margin="0,0,0,5" />
+                    <ProgressBar x:Name="CleanProgressBar" Height="4" Minimum="0" Maximum="100" Value="0"
+                                 Background="{DynamicResource ProgressTrackBrush}" Foreground="{DynamicResource AccentBrush}" BorderThickness="0" />
+                </StackPanel>
+                <Button Grid.Column="1" x:Name="CancelBtn" Content="Cancelar" Style="{StaticResource ModernButtonStyle}"
+                        Padding="10,4" VerticalAlignment="Center" Click="CancelBtn_Click" />
+            </Grid>
+        </Border>
+
+        <!-- ROW 3: Cleaning Modules Checklist -->
+        <Border Grid.Row="3"
+                Background="{DynamicResource CardBgBrush}"
+                BorderBrush="{DynamicResource BorderMainBrush}"
+                BorderThickness="1"
+                CornerRadius="4"
+                Padding="10,8">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl x:Name="TasksItemsControl">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{DynamicResource SubCardBgBrush}"
+                                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="3"
+                                    Padding="10,7"
+                                    Margin="0,0,0,5">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="135" />
+                                        <ColumnDefinition Width="155" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <CheckBox Grid.Column="0"
+                                              IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                              Style="{StaticResource ModernCheckBoxStyle}"
+                                              VerticalAlignment="Center"
+                                              Margin="0,0,8,0"
+                                              Checked="TaskCheck_Changed"
+                                              Unchecked="TaskCheck_Changed" />
+
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" VerticalAlignment="Center" />
+                                            <Border Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="2" Padding="5,0.5" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Category}" FontSize="9.5" FontWeight="SemiBold" Foreground="{Binding CategoryAccentHex}" />
+                                            </Border>
+                                            <Border Visibility="{Binding RequiresAdmin, Converter={StaticResource BoolToVis}}"
+                                                    Background="{DynamicResource WarningBannerBgBrush}"
+                                                    BorderBrush="{DynamicResource WarningBannerBorderBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="2"
+                                                    Padding="5,0.5"
+                                                    Margin="5,0,0,0"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="Admin" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource WarningBannerFgBrush}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" ToolTip="{Binding Description}" />
+                                    </StackPanel>
+
+                                    <TextBlock Grid.Column="2"
+                                               Text="{Binding SizeText}"
+                                               FontSize="11.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,12,0" />
+
+                                    <TextBlock Grid.Column="3"
+                                               Text="{Binding StatusText}"
+                                               FontSize="11"
+                                               FontWeight="SemiBold"
+                                               Foreground="{Binding StatusAccentHex}"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <!-- ROW 4: Resizable Splitter -->
+        <GridSplitter Grid.Row="4"
+                      Style="{StaticResource HorizontalSplitterStyle}"
+                      ResizeDirection="Rows"
+                      ResizeBehavior="PreviousAndNext" />
+
+        <!-- ROW 5: Live Cleaning Log Console -->
+        <Border Grid.Row="5"
+                Background="{DynamicResource CardBgBrush}"
+                BorderBrush="{DynamicResource BorderMainBrush}"
+                BorderThickness="1"
+                CornerRadius="4"
+                Padding="10,7">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <DockPanel Grid.Row="0" Margin="0,0,0,6">
+                    <TextBlock DockPanel.Dock="Left" Text="Log de Execução" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" VerticalAlignment="Center" />
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Copiar Log" Style="{StaticResource ModernButtonStyle}" Padding="8,2.5" FontSize="11" Margin="0,0,6,0" Click="CopyLogBtn_Click" />
+                        <Button Content="Limpar Log" Style="{StaticResource ModernButtonStyle}" Padding="8,2.5" FontSize="11" Click="ClearLogBtn_Click" />
+                    </StackPanel>
+                </DockPanel>
+
+                <Border Grid.Row="1"
+                        Background="{DynamicResource RecessedBgBrush}"
+                        BorderBrush="{DynamicResource BorderSubtleBrush}"
+                        BorderThickness="1"
+                        CornerRadius="2"
+                        Padding="8,5">
+                    <ScrollViewer x:Name="LogScrollViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl x:Name="LogItemsControl">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,1.5">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="56" />
+                                            <ColumnDefinition Width="64" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding TimeText}" FontFamily="Consolas" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Prefix}" FontFamily="Consolas" FontSize="11" FontWeight="Bold" Foreground="{Binding AccentHex}" />
+                                        <TextBlock Grid.Column="2" Text="{Binding Message}" FontFamily="Consolas" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

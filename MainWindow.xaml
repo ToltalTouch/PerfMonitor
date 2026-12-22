@@ -3,13 +3,14 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:PerfMonitor.Controls"
         xmlns:views="clr-namespace:PerfMonitor.Views"
-        Title="Gerenciador de Tarefas — PerfMonitor"
+        Title="PerfMonitor"
         Icon="pack://application:,,,/Assets/app_icon.ico"
         FontFamily="{StaticResource WinFont}"
         Width="1380"
         Height="860"
         MinWidth="700"
         MinHeight="480"
+        WindowStyle="SingleBorderWindow"
         Background="{DynamicResource AppBgBrush}"
         Foreground="{DynamicResource TextPrimaryBrush}"
         UseLayoutRounding="True"
@@ -21,7 +22,174 @@
         Deactivated="Window_Deactivated"
         Closing="Window_Closing">
 
-    <Grid x:Name="RootZoomGrid">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="36"
+                      CornerRadius="0"
+                      GlassFrameThickness="0"
+                      ResizeBorderThickness="6"
+                      UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <Style x:Key="TitleBarCaptionBtnStyle" TargetType="Button">
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource NavHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlPressedBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="TitleBarCloseBtnStyle" TargetType="Button" BasedOn="{StaticResource TitleBarCaptionBtnStyle}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#C42B1C" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#A52417" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="WindowOuterBorder"
+            Background="{DynamicResource AppBgBrush}"
+            BorderBrush="{DynamicResource BorderMainBrush}"
+            BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="36" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- VS CODE-STYLE INTEGRATED TITLE BAR (Matches Theme + Dynamic Icon + Global Search) -->
+            <Border Grid.Row="0"
+                    Background="{DynamicResource SidebarBgBrush}"
+                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderThickness="0,0,0,1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" MinWidth="160" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" MinWidth="136" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left: Theme-Aware App Icon + PerfMonitor -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="11,0,8,0">
+                        <Image x:Name="TitleBarIcon"
+                               Width="17"
+                               Height="17"
+                               Margin="0,0,8,0"
+                               VerticalAlignment="Center"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+                        <TextBlock Text="PerfMonitor"
+                                   FontSize="12.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <!-- Center: VS Code Style Global Search Bar -->
+                    <Grid Grid.Column="1"
+                          MaxWidth="420"
+                          MinWidth="180"
+                          Height="24"
+                          Margin="12,0"
+                          VerticalAlignment="Center"
+                          WindowChrome.IsHitTestVisibleInChrome="True">
+                        <TextBox x:Name="GlobalSearchBox"
+                                 Style="{StaticResource DarkTextBoxStyle}"
+                                 Height="24"
+                                 FontSize="11.5"
+                                 Padding="26,2,24,2"
+                                 VerticalContentAlignment="Center"
+                                 GotFocus="GlobalSearchBox_GotFocus"
+                                 TextChanged="GlobalSearchBox_TextChanged"
+                                 PreviewKeyDown="GlobalSearchBox_PreviewKeyDown" />
+                        <TextBlock Text="&#xE721;"
+                                   FontFamily="{StaticResource WinIconFont}"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   Margin="9,0,0,0"
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False" />
+                        <TextBlock x:Name="GlobalSearchPlaceholder"
+                                   Text="Pesquisar no PerfMonitor (Ctrl+K)"
+                                   FontSize="11.5"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   Margin="28,0,24,0"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"
+                                   IsHitTestVisible="False" />
+                        <Button x:Name="GlobalSearchClearBtn"
+                                Visibility="Collapsed"
+                                Content="&#xE711;"
+                                FontFamily="{StaticResource WinIconFont}"
+                                FontSize="9"
+                                Width="20" Height="20"
+                                Margin="0,0,3,0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Foreground="{DynamicResource TextMutedBrush}"
+                                Cursor="Hand"
+                                Click="GlobalSearchClearBtn_Click" />
+                    </Grid>
+
+                    <!-- Right: Native-Style Window Caption Controls -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource TitleBarCaptionBtnStyle}"
+                                ToolTip="Minimizar"
+                                Click="TitleMinBtn_Click">
+                            <TextBlock Text="&#xE921;" FontFamily="{StaticResource WinIconFont}" FontSize="10" />
+                        </Button>
+                        <Button Style="{StaticResource TitleBarCaptionBtnStyle}"
+                                ToolTip="Maximizar / Restaurar"
+                                Click="TitleMaxBtn_Click">
+                            <TextBlock x:Name="MaximizeIconGlyph" Text="&#xE922;" FontFamily="{StaticResource WinIconFont}" FontSize="10" />
+                        </Button>
+                        <Button Style="{StaticResource TitleBarCloseBtnStyle}"
+                                ToolTip="Fechar"
+                                Click="TitleCloseBtn_Click">
+                            <TextBlock Text="&#xE8BB;" FontFamily="{StaticResource WinIconFont}" FontSize="10" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ROW 1: Main Application Workspace -->
+            <Grid Grid.Row="1" x:Name="RootZoomGrid">
         <Grid.LayoutTransform>
             <ScaleTransform x:Name="RootZoomTransform" ScaleX="1" ScaleY="1" />
         </Grid.LayoutTransform>
@@ -181,6 +349,23 @@
                             <TextBlock x:Name="NavDriversLabel" Text="Drivers" Margin="11,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </RadioButton>
+
+                    <!-- 8. Limpeza do Sistema -->
+                    <RadioButton x:Name="NavCleanerBtn"
+                                 GroupName="SidebarNav"
+                                 Style="{StaticResource SidebarNavItemStyle}"
+                                 ToolTip="Limpeza do Sistema — Temporários, navegadores, shaders, Prefetch, logs, lixeira e RAM"
+                                 Checked="SidebarNav_Checked"
+                                 Tag="Cleaner">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Viewbox Width="18" Height="18" VerticalAlignment="Center">
+                                <Canvas Width="24" Height="24">
+                                    <Path Fill="#E11D48" Data="M 19.36,2.72 L 20.78,4.14 L 15.06,9.85 C 16.13,11.39 16.28,13.24 15.38,14.44 L 9.06,8.12 C 10.26,7.22 12.11,7.37 13.65,8.44 L 19.36,2.72 Z M 5.93,17.57 C 3.92,15.56 2.69,13.16 2.35,10.92 L 7.23,8.83 L 14.67,16.27 L 12.58,21.15 C 10.34,20.81 7.94,19.58 5.93,17.57 Z" />
+                                </Canvas>
+                            </Viewbox>
+                            <TextBlock x:Name="NavCleanerLabel" Text="Limpeza" Margin="11,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
                 </StackPanel>
 
                 <!-- Bottom Pinned Notifications Dropdown + Settings Item -->
@@ -253,6 +438,7 @@
                 <RowDefinition x:Name="HardwareRow" Height="0" />
                 <RowDefinition x:Name="HwMonitorRow" Height="0" />
                 <RowDefinition x:Name="DriversRow" Height="0" />
+                <RowDefinition x:Name="CleanerRow" Height="0" />
                 <RowDefinition x:Name="SettingsRow" Height="0" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
@@ -264,29 +450,13 @@
                     Padding="2,0,2,7"
                     Margin="2,0,2,8">
                 <DockPanel LastChildFill="False">
-                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock x:Name="HeaderPageTitle"
-                                   Text="Visão Geral"
-                                   FontSize="19"
-                                   FontWeight="SemiBold"
-                                   Foreground="{DynamicResource TextStrongBrush}"
-                                   VerticalAlignment="Center" />
-                        <Border x:Name="AdminActiveBadge"
-                                Visibility="Collapsed"
-                                Background="{DynamicResource SuccessBadgeBgBrush}"
-                                BorderBrush="{DynamicResource SuccessBadgeBorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="3"
-                                Padding="6,1.5"
-                                Margin="10,1,0,0"
-                                VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE83D;" FontFamily="{StaticResource WinIconFont}" FontSize="10"
-                                           Foreground="{DynamicResource SuccessIconBrush}" VerticalAlignment="Center" Margin="0,0,4,0" />
-                                <TextBlock Text="Administrador" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBadgeFgBrush}" />
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
+                    <TextBlock x:Name="HeaderPageTitle"
+                               DockPanel.Dock="Left"
+                               Text="Visão Geral"
+                               FontSize="19"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextStrongBrush}"
+                               VerticalAlignment="Center" />
 
                     <TextBlock x:Name="MotherboardTempHeaderText"
                                DockPanel.Dock="Right"
@@ -942,13 +1112,18 @@
                                x:Name="DriversPage"
                                Visibility="Collapsed" />
 
-            <!-- ROW 9: Settings View (Configurações) -->
-            <views:SettingsView Grid.Row="9"
+            <!-- ROW 9: System Cleaner View (Limpeza do Sistema) -->
+            <views:SystemCleanerView Grid.Row="9"
+                                     x:Name="SystemCleanerPage"
+                                     Visibility="Collapsed" />
+
+            <!-- ROW 10: Settings View (Configurações) -->
+            <views:SettingsView Grid.Row="10"
                                 x:Name="SettingsPage"
                                 Visibility="Collapsed" />
 
-            <!-- ROW 10: Windows Status Bar with Persistent Zoom Controls -->
-            <Grid Grid.Row="10" Margin="4,6,4,0">
+            <!-- ROW 11: Windows Status Bar with Persistent Zoom Controls -->
+            <Grid Grid.Row="11" Margin="4,6,4,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -1101,5 +1276,103 @@
                 </Border>
             </Grid>
         </Grid>
-    </Grid>
+            </Grid>
+
+            <!-- VS CODE-STYLE GLOBAL SEARCH RESULTS DROPDOWN LAYER (Crisp ClearType + Click-Outside Backdrop) -->
+            <Grid x:Name="GlobalSearchOverlayLayer"
+                  Grid.Row="1"
+                  Panel.ZIndex="150"
+                  Visibility="Collapsed"
+                  TextOptions.TextFormattingMode="Display"
+                  TextOptions.TextRenderingMode="ClearType">
+                <Border Background="Transparent"
+                        MouseDown="GlobalSearchBackdrop_MouseDown" />
+
+                <Grid Width="420"
+                      MaxHeight="340"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Top"
+                      Margin="0,2,0,0"
+                      UseLayoutRounding="True"
+                      SnapsToDevicePixels="True">
+                    <Border Background="{DynamicResource PopupBgBrush}"
+                            CornerRadius="3"
+                            IsHitTestVisible="False">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="14" ShadowDepth="2" Color="#000000" Opacity="0.28" />
+                        </Border.Effect>
+                    </Border>
+
+                    <Border Background="{DynamicResource PopupBgBrush}"
+                            BorderBrush="{DynamicResource BorderMainBrush}"
+                            BorderThickness="1"
+                            CornerRadius="3"
+                            Padding="4">
+                        <Grid>
+                            <ListBox x:Name="GlobalSearchResultsList"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     SelectionMode="Single"
+                                     PreviewMouseLeftButtonUp="GlobalSearchResultsList_Click">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="Padding" Value="8,6" />
+                                        <Setter Property="Margin" Value="0,1" />
+                                        <Setter Property="Cursor" Value="Hand" />
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border x:Name="ItemBd" Background="Transparent" CornerRadius="2" Padding="{TemplateBinding Padding}">
+                                                        <ContentPresenter />
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="ItemBd" Property="Background" Value="{DynamicResource ControlHoverBrush}" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsSelected" Value="True">
+                                                            <Setter TargetName="ItemBd" Property="Background" Value="{DynamicResource RowSelectedBrush}" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Grid.Column="0" Width="3" CornerRadius="1" Background="{Binding AccentHex}" Margin="0,1,8,1" />
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Subtitle}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <Border Grid.Column="2" Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="2" Padding="5,1" VerticalAlignment="Center" Margin="8,0,0,0">
+                                                <TextBlock Text="{Binding Category}" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            </Border>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <TextBlock x:Name="GlobalSearchEmptyText"
+                                       Visibility="Collapsed"
+                                       Text="Nenhum resultado encontrado."
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource TextMutedBrush}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Margin="0,16" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
 </Window>

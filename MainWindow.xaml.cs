@@ -28,6 +28,7 @@ public partial class MainWindow : Window
         Hardware,
         HwMonitor,
         Drivers,
+        Cleaner,
         Settings
     }
 
@@ -64,6 +65,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _updateTimer;
     private readonly BulkProcessCollection _processItems = [];
     private readonly ObservableCollection<AppNotification> _notifications = [];
+    private readonly ObservableCollection<QuickSearchItem> _searchResults = [];
     private readonly TrayIconService _trayIconService;
     private DateTime _lastCpuTempAlertUtc = DateTime.MinValue;
     private DateTime _lastGpuTempAlertUtc = DateTime.MinValue;
@@ -98,7 +100,12 @@ public partial class MainWindow : Window
 
         ThemeManager.ApplyTheme(_overlaySettings.ThemeMode);
         ThemeManager.ApplyWindowChrome(this);
-        ThemeManager.ThemeChanged += (_, _) => HighlightActiveCard();
+        TitleBarIcon.Source = ThemeManager.GetCurrentWindowIcon();
+        ThemeManager.ThemeChanged += (_, _) =>
+        {
+            TitleBarIcon.Source = ThemeManager.GetCurrentWindowIcon();
+            HighlightActiveCard();
+        };
 
         _trayIconService = new TrayIconService();
         _trayIconService.RestoreRequested += (_, _) => RestoreFromTray();
@@ -112,6 +119,7 @@ public partial class MainWindow : Window
         _processService = new ProcessMonitorService();
         ProcessesGrid.ItemsSource = _processItems;
         NotificationsList.ItemsSource = _notifications;
+        GlobalSearchResultsList.ItemsSource = _searchResults;
 
         _updateTimer = new DispatcherTimer
         {
@@ -143,6 +151,11 @@ public partial class MainWindow : Window
         };
         DriversPage.RequestAdminElevation += (_, _) => RestartAdminBtn_Click(this, new RoutedEventArgs());
 
+        // Wire SystemCleanerPage events
+        SystemCleanerPage.StatusMessage += (_, msg) => StatusText.Text = msg;
+        SystemCleanerPage.RequestAdminElevation += (_, _) => RestartAdminBtn_Click(this, new RoutedEventArgs());
+        SystemCleanerPage.NotificationRaised += (_, n) => AddNotification(n.Title, n.Message, n.Level);
+
         // Wire SettingsPage events
         SettingsPage.Initialize(_overlaySettings, _hardwareService.IsAdministrator);
         SettingsPage.ToggleOverlayRequested += (_, _) => ToggleOverlay();
@@ -171,11 +184,7 @@ public partial class MainWindow : Window
         SettingsPage.RequestAdminElevation += (_, _) => RestartAdminBtn_Click(this, new RoutedEventArgs());
         SettingsPage.HideToTrayRequested += (_, _) => HideToTray();
 
-        if (_hardwareService.IsAdministrator)
-        {
-            AdminActiveBadge.Visibility = Visibility.Visible;
-            Title = "Gerenciador de Tarefas — PerfMonitor [Administrador]";
-        }
+        Title = "PerfMonitor";
 
         Loaded += async (_, _) =>
         {
@@ -209,6 +218,19 @@ public partial class MainWindow : Window
 
     private void Window_StateChanged(object? sender, EventArgs e)
     {
+        if (WindowState == WindowState.Maximized)
+        {
+            WindowOuterBorder.Padding = new Thickness(7);
+            WindowOuterBorder.BorderThickness = new Thickness(0);
+            MaximizeIconGlyph.Text = "\uE923";
+        }
+        else
+        {
+            WindowOuterBorder.Padding = new Thickness(0);
+            WindowOuterBorder.BorderThickness = new Thickness(1);
+            MaximizeIconGlyph.Text = "\uE922";
+        }
+
         if (WindowState == WindowState.Minimized)
         {
             if (_overlaySettings.HideToTrayOnMinimize)
@@ -219,6 +241,13 @@ public partial class MainWindow : Window
             _lastNonMinimizedState = WindowState;
         }
     }
+
+    private void TitleMinBtn_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void TitleMaxBtn_Click(object sender, RoutedEventArgs e) =>
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private void TitleCloseBtn_Click(object sender, RoutedEventArgs e) => Close();
 
     private void HideToTray()
     {
@@ -296,6 +325,7 @@ public partial class MainWindow : Window
         NavHardwareLabel.Visibility = labelVis;
         NavHwMonitorLabel.Visibility = labelVis;
         NavDriversLabel.Visibility = labelVis;
+        NavCleanerLabel.Visibility = labelVis;
         NavNotificationsLabel.Visibility = labelVis;
         NavSettingsLabel.Visibility = labelVis;
 
@@ -309,7 +339,7 @@ public partial class MainWindow : Window
         NavNotificationsBtn.Padding = padding;
         NotificationsPanelHost.Margin = new Thickness(collapsed ? 64 : 204, 0, 0, 50);
 
-        foreach (RadioButton navBtn in new[] { NavOverviewBtn, NavDashboardBtn, NavProcessesBtn, NavFansBtn, NavHardwareBtn, NavHwMonitorBtn, NavDriversBtn, NavSettingsBtn })
+        foreach (RadioButton navBtn in new[] { NavOverviewBtn, NavDashboardBtn, NavProcessesBtn, NavFansBtn, NavHardwareBtn, NavHwMonitorBtn, NavDriversBtn, NavCleanerBtn, NavSettingsBtn })
         {
             navBtn.HorizontalContentAlignment = alignment;
             navBtn.Padding = padding;
@@ -366,6 +396,10 @@ public partial class MainWindow : Window
         DriversPage.Visibility = Visibility.Collapsed;
         DriversRow.MinHeight = 0;
         DriversRow.Height = new GridLength(0);
+
+        SystemCleanerPage.Visibility = Visibility.Collapsed;
+        CleanerRow.MinHeight = 0;
+        CleanerRow.Height = new GridLength(0);
 
         SettingsPage.Visibility = Visibility.Collapsed;
         SettingsRow.MinHeight = 0;
@@ -512,6 +546,25 @@ public partial class MainWindow : Window
                 _ = DriversPage.EnsureLoadedAsync();
                 break;
 
+            case ActivePage.Cleaner:
+                HeaderPageTitle.Text = "Limpeza do Sistema";
+
+                DashboardScrollViewer.Visibility = Visibility.Collapsed;
+                MainGridSplitter.Visibility = Visibility.Collapsed;
+                ProcessesCard.Visibility = Visibility.Collapsed;
+                SystemCleanerPage.Visibility = Visibility.Visible;
+
+                DashboardRow.MinHeight = 0;
+                DashboardRow.Height = new GridLength(0);
+                SplitterRow.Height = new GridLength(0);
+                ProcessesRow.MinHeight = 0;
+                ProcessesRow.Height = new GridLength(0);
+                CleanerRow.MinHeight = 110;
+                CleanerRow.Height = new GridLength(1, GridUnitType.Star);
+
+                _ = SystemCleanerPage.EnsureAnalyzedAsync();
+                break;
+
             case ActivePage.Settings:
                 HeaderPageTitle.Text = "Configurações";
 
@@ -558,15 +611,33 @@ public partial class MainWindow : Window
 
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Escape && NotificationsOverlayLayer.Visibility == Visibility.Visible)
+        if (e.Key == Key.Escape)
         {
-            NotificationsOverlayLayer.Visibility = Visibility.Collapsed;
-            e.Handled = true;
-            return;
+            if (GlobalSearchOverlayLayer.Visibility == Visibility.Visible)
+            {
+                CloseGlobalSearch();
+                e.Handled = true;
+                return;
+            }
+            if (NotificationsOverlayLayer.Visibility == Visibility.Visible)
+            {
+                NotificationsOverlayLayer.Visibility = Visibility.Collapsed;
+                e.Handled = true;
+                return;
+            }
         }
 
         if (!Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
             return;
+
+        if (e.Key == Key.K)
+        {
+            GlobalSearchBox.Focus();
+            GlobalSearchBox.SelectAll();
+            OpenGlobalSearch();
+            e.Handled = true;
+            return;
+        }
 
         switch (e.Key)
         {
@@ -801,6 +872,201 @@ public partial class MainWindow : Window
     {
         if (NotificationsOverlayLayer.Visibility == Visibility.Visible)
             NotificationsOverlayLayer.Visibility = Visibility.Collapsed;
+        if (GlobalSearchOverlayLayer.Visibility == Visibility.Visible)
+            CloseGlobalSearch();
+    }
+
+    // --- VS Code-Style Global Title Bar Search ---
+
+    private void GlobalSearchBox_GotFocus(object sender, RoutedEventArgs e)
+    {
+        OpenGlobalSearch();
+    }
+
+    private void GlobalSearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        bool hasText = !string.IsNullOrEmpty(GlobalSearchBox.Text);
+        GlobalSearchPlaceholder.Visibility = hasText ? Visibility.Collapsed : Visibility.Visible;
+        GlobalSearchClearBtn.Visibility = hasText ? Visibility.Visible : Visibility.Collapsed;
+        PopulateGlobalSearchResults(GlobalSearchBox.Text);
+        if (GlobalSearchBox.IsFocused)
+            GlobalSearchOverlayLayer.Visibility = Visibility.Visible;
+    }
+
+    private void GlobalSearchClearBtn_Click(object sender, RoutedEventArgs e)
+    {
+        GlobalSearchBox.Text = string.Empty;
+        GlobalSearchBox.Focus();
+    }
+
+    private void GlobalSearchBackdrop_MouseDown(object sender, MouseButtonEventArgs e)
+    {
+        CloseGlobalSearch();
+    }
+
+    private void OpenGlobalSearch()
+    {
+        NotificationsOverlayLayer.Visibility = Visibility.Collapsed;
+        PopulateGlobalSearchResults(GlobalSearchBox.Text);
+        GlobalSearchOverlayLayer.Visibility = Visibility.Visible;
+    }
+
+    private void CloseGlobalSearch()
+    {
+        GlobalSearchOverlayLayer.Visibility = Visibility.Collapsed;
+        Keyboard.ClearFocus();
+    }
+
+    private void GlobalSearchBox_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape)
+        {
+            GlobalSearchBox.Text = string.Empty;
+            CloseGlobalSearch();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Down && _searchResults.Count > 0)
+        {
+            int next = Math.Min(_searchResults.Count - 1, GlobalSearchResultsList.SelectedIndex + 1);
+            GlobalSearchResultsList.SelectedIndex = next;
+            GlobalSearchResultsList.ScrollIntoView(GlobalSearchResultsList.SelectedItem);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Up && _searchResults.Count > 0)
+        {
+            int prev = Math.Max(0, GlobalSearchResultsList.SelectedIndex - 1);
+            GlobalSearchResultsList.SelectedIndex = prev;
+            GlobalSearchResultsList.ScrollIntoView(GlobalSearchResultsList.SelectedItem);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Enter)
+        {
+            if (GlobalSearchResultsList.SelectedItem is QuickSearchItem selected)
+                ExecuteQuickSearchItem(selected);
+            else if (_searchResults.Count > 0)
+                ExecuteQuickSearchItem(_searchResults[0]);
+            e.Handled = true;
+        }
+    }
+
+    private void GlobalSearchResultsList_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (GlobalSearchResultsList.SelectedItem is QuickSearchItem item)
+            ExecuteQuickSearchItem(item);
+    }
+
+    private void PopulateGlobalSearchResults(string rawQuery)
+    {
+        string q = (rawQuery ?? string.Empty).Trim();
+        _searchResults.Clear();
+
+        var catalog = new List<QuickSearchItem>
+        {
+            new() { Title = "Visão Geral", Subtitle = "Dashboard e processos na mesma tela", Category = "Página", AccentHex = "#0078D4", ActionKind = "page", ActionTarget = "Overview" },
+            new() { Title = "Dashboard", Subtitle = "Gráficos separados de CPU, GPU, RAM, Disco e Rede", Category = "Página", AccentHex = "#0284C7", ActionKind = "page", ActionTarget = "Dashboard" },
+            new() { Title = "Processos", Subtitle = "Lista de aplicativos e ranking por consumo", Category = "Página", AccentHex = "#7C3AED", ActionKind = "page", ActionTarget = "Processes" },
+            new() { Title = "Controle de Fans", Subtitle = "Ventoinhas da placa-mãe e GPU (manual e curva)", Category = "Página", AccentHex = "#0D9488", ActionKind = "page", ActionTarget = "Fans" },
+            new() { Title = "Peças do PC", Subtitle = "Modelos de CPU, GPU, placa-mãe, RAM, SSD e monitores", Category = "Página", AccentHex = "#16A34A", ActionKind = "page", ActionTarget = "Hardware" },
+            new() { Title = "HWMonitor & CPU-Z", Subtitle = "Sensores Mín/Máx, caches, instruções e SPD", Category = "Página", AccentHex = "#2563EB", ActionKind = "page", ActionTarget = "HwMonitor" },
+            new() { Title = "Drivers", Subtitle = "Verificar, baixar e instalar atualizações oficiais", Category = "Página", AccentHex = "#D97706", ActionKind = "page", ActionTarget = "Drivers" },
+            new() { Title = "Limpeza do Sistema", Subtitle = "TEMP, navegadores, shaders, Prefetch, lixeira e RAM", Category = "Página", AccentHex = "#E11D48", ActionKind = "page", ActionTarget = "Cleaner" },
+            new() { Title = "Configurações", Subtitle = "Tema, janela suspensa, bandeja e Modo Admin", Category = "Página", AccentHex = "#64748B", ActionKind = "page", ActionTarget = "Settings" },
+            new() { Title = "Alternar Janela Suspensa", Subtitle = "Exibir ou ocultar overlay sobre outras janelas", Category = "Ação", AccentHex = "#0078D4", ActionKind = "action", ActionTarget = "toggle_overlay" },
+            new() { Title = "Esconder na Bandeja", Subtitle = "Ocultar PerfMonitor ao lado do relógio", Category = "Ação", AccentHex = "#0D9488", ActionKind = "action", ActionTarget = "hide_tray" },
+            new() { Title = "Alternar Modo Claro / Escuro", Subtitle = "Trocar tema da interface imediatamente", Category = "Ação", AccentHex = "#7C3AED", ActionKind = "action", ActionTarget = "toggle_theme" },
+            new() { Title = "Restaurar Zoom (100%)", Subtitle = "Voltar escala da interface ao padrão", Category = "Ação", AccentHex = "#64748B", ActionKind = "action", ActionTarget = "reset_zoom" }
+        };
+
+        foreach (var item in catalog)
+        {
+            if (string.IsNullOrEmpty(q) ||
+                item.Title.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                item.Subtitle.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                item.Category.Contains(q, StringComparison.OrdinalIgnoreCase))
+            {
+                _searchResults.Add(item);
+            }
+        }
+
+        // Also match live running processes when user types a query
+        if (!string.IsNullOrEmpty(q))
+        {
+            foreach (var proc in _processItems.Where(p =>
+                         p.DisplayName.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                         p.PidText.Contains(q, StringComparison.OrdinalIgnoreCase)).Take(6))
+            {
+                _searchResults.Add(new QuickSearchItem
+                {
+                    Title = proc.DisplayName,
+                    Subtitle = $"CPU {proc.CpuText} • RAM {proc.MemoryText} • PID {proc.PidText}",
+                    Category = "Processo",
+                    AccentHex = "#7C3AED",
+                    ActionKind = "process",
+                    ActionTarget = proc.DisplayName
+                });
+            }
+        }
+
+        GlobalSearchEmptyText.Visibility = _searchResults.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        GlobalSearchResultsList.SelectedIndex = _searchResults.Count > 0 ? 0 : -1;
+    }
+
+    private void ExecuteQuickSearchItem(QuickSearchItem item)
+    {
+        CloseGlobalSearch();
+        GlobalSearchBox.Text = string.Empty;
+
+        switch (item.ActionKind)
+        {
+            case "page":
+                SelectSidebarPage(item.ActionTarget);
+                break;
+
+            case "process":
+                SelectSidebarPage("Processes");
+                SearchBox.Text = item.ActionTarget;
+                break;
+
+            case "action":
+                switch (item.ActionTarget)
+                {
+                    case "toggle_overlay":
+                        ToggleOverlay();
+                        break;
+                    case "hide_tray":
+                        HideToTray();
+                        break;
+                    case "toggle_theme":
+                        var next = ThemeManager.IsDarkActive ? AppThemeMode.Light : AppThemeMode.Dark;
+                        _overlaySettings.ThemeMode = next;
+                        ThemeManager.ApplyTheme(next);
+                        SettingsService.Save(_overlaySettings);
+                        break;
+                    case "reset_zoom":
+                        ApplyZoom(1.0, save: true);
+                        break;
+                }
+                break;
+        }
+    }
+
+    private void SelectSidebarPage(string tag)
+    {
+        RadioButton? target = tag switch
+        {
+            "Overview" => NavOverviewBtn,
+            "Dashboard" => NavDashboardBtn,
+            "Processes" => NavProcessesBtn,
+            "Fans" => NavFansBtn,
+            "Hardware" => NavHardwareBtn,
+            "HwMonitor" => NavHwMonitorBtn,
+            "Drivers" => NavDriversBtn,
+            "Cleaner" => NavCleanerBtn,
+            "Settings" => NavSettingsBtn,
+            _ => null
+        };
+        if (target is not null)
+            target.IsChecked = true;
     }
 
     private void ClearNotificationsBtn_Click(object sender, RoutedEventArgs e)

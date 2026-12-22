@@ -3,7 +3,7 @@
         xmlns:controls="clr-namespace:PerfMonitor.AvaloniaApp.Controls"
         xmlns:models="clr-namespace:PerfMonitor.AvaloniaApp.Models"
         x:Class="PerfMonitor.AvaloniaApp.MainWindow"
-        Title="PerfMonitor — Gerenciador de Tarefas (Cross-Platform)"
+        Title="PerfMonitor"
         Icon="avares://PerfMonitor/Assets/app_icon.ico"
         Width="1320"
         Height="820"
