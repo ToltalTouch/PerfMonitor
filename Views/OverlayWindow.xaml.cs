@@ -44,6 +44,7 @@ public partial class OverlayWindow : Window
         Loaded += (_, _) =>
         {
             _isInitializing = false;
+            ThemeManager.ApplyWindowChrome(this);
             ApplyExtendedWindowStyles();
             EnforceTopMost();
             _topmostEnforcerTimer.Start();

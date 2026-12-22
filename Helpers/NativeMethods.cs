@@ -78,20 +78,19 @@ internal static class NativeMethods
     [DllImport("dwmapi.dll", PreserveSig = true)]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
 
-    public static void EnableDarkTitleBar(IntPtr hwnd)
+    public static void EnableDarkTitleBar(IntPtr hwnd, bool isDark = true)
     {
         if (hwnd == IntPtr.Zero) return;
         try
         {
-            int useImmersiveDarkMode = 1;
-            // Windows 10 20H1+ (build 19041+) & Windows 11 use attribute 20; older Win10 uses 19
+            int useImmersiveDarkMode = isDark ? 1 : 0;
             if (DwmSetWindowAttribute(hwnd, 20, ref useImmersiveDarkMode, sizeof(int)) != 0)
             {
                 DwmSetWindowAttribute(hwnd, 19, ref useImmersiveDarkMode, sizeof(int));
             }
 
-            // Windows 11 caption color (#202020 = 0x00202020 in COLORREF BGR)
-            int captionColor = 0x00202020;
+            // Windows 11 caption color (COLORREF BGR: #202020 dark / #F3F3F3 light)
+            int captionColor = isDark ? 0x00202020 : 0x00F3F3F3;
             DwmSetWindowAttribute(hwnd, 35, ref captionColor, sizeof(int));
         }
         catch

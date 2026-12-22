@@ -3,6 +3,13 @@ using System.Runtime.CompilerServices;
 
 namespace PerfMonitor.Models;
 
+public enum AppThemeMode
+{
+    System = 0,
+    Dark = 1,
+    Light = 2
+}
+
 public sealed class OverlaySettings : INotifyPropertyChanged
 {
     private bool _showCpu = true;
@@ -22,6 +29,9 @@ public sealed class OverlaySettings : INotifyPropertyChanged
     private bool _restoreFansOnExit = true;
     private bool _applySavedFanProfilesOnStartup = true;
     private List<FanProfileConfig> _fanProfiles = [];
+    private AppThemeMode _themeMode = AppThemeMode.System;
+    private bool _hideToTrayOnMinimize;
+    private bool _hideToTrayOnClose;
 
     public bool ShowCpu
     {
@@ -123,6 +133,24 @@ public sealed class OverlaySettings : INotifyPropertyChanged
     {
         get => _fanProfiles;
         set => SetField(ref _fanProfiles, value ?? []);
+    }
+
+    public AppThemeMode ThemeMode
+    {
+        get => _themeMode;
+        set => SetField(ref _themeMode, value);
+    }
+
+    public bool HideToTrayOnMinimize
+    {
+        get => _hideToTrayOnMinimize;
+        set => SetField(ref _hideToTrayOnMinimize, value);
+    }
+
+    public bool HideToTrayOnClose
+    {
+        get => _hideToTrayOnClose;
+        set => SetField(ref _hideToTrayOnClose, value);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

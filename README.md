@@ -46,15 +46,20 @@ Reúne em um único aplicativo gráficos de uso, temperatura e consumo em tempo 
 - Identifica modelos e especificações detalhadas de **CPU** (soquete, cache L2/L3, núcleos/threads), **Placa-mãe e BIOS**, **GPU(s)** (com leitura de VRAM em 64 bits e driver), **cada pente de Memória RAM** (slot, capacidade, tipo DDR, frequência, fabricante e *Part Number*), **SSDs/HDs** (modelo, interface e firmware), **adaptadores de rede**, **dispositivos de áudio**, **monitores conectados** e **Sistema Operacional**.
 - Botão **Copiar Resumo** para compartilhar a configuração completa do PC em texto formatado.
 
+### 🔬 HWMonitor & CPU-Z
+- **HWMonitor (Sensores):** árvore completa e expansível de todos os sensores de hardware (Temperaturas, Voltagens, Clocks, Energia em Watts, Ventoinhas RPM/PWM, Uso e Dados) com colunas ao vivo de **Valor Atual**, **Mínimo** e **Máximo**, filtros por tipo de sensor, busca instantânea, botão **Zerar Mín/Máx** e exportação de relatório.
+- **CPU-Z (Especificações & SPD):** identificação detalhada da CPU (**Codinome/Microarquitetura**, Soquete, Família, Modelo, Stepping), detecção nativa de **instruções SIMD/ISA** (`SSE..AVX2`, `AVX-512`, `FMA3`, `AES-NI`, `BMI1/2`, `POPCNT`), **relógios e Vcore em tempo real** (Core Speed, Multiplicador, Bus Speed), hierarquia de **Caches L1/L2/L3**, **Mainboard/BIOS/Super I/O**, **Memory & Seletor de Slot SPD** (`PC3/PC4/PC5`, fabricante, *Part Number*, voltagem e canais) e **Graphics (GPU)**.
+
 ### 🔄 Drivers e Atualizações
 - Lista todos os drivers instalados (`Win32_PnPSignedDriver`) com versão, data, fabricante, assinatura e filtros por categoria (**Vídeo, Rede, Áudio, Armazenamento, Sistema / Chipset, USB / Periféricos**).
 - **Verificação, download e instalação automáticos** de drivers WHQL oficiais via **Windows Update Agent API** (`Microsoft.Update.Session`).
 - Atalhos rápidos para os portais oficiais dos fabricantes detectados (NVIDIA, AMD, Intel, Gigabyte, ASUS, MSI, ASRock, etc.).
 
-### ⚙️ Configurações, Zoom e Responsividade
-- Menu lateral recolhível no estilo do Windows 11, com a aba **Configurações** fixada na base (taxa de atualização, janela suspensa, zoom, privilégios e segurança das fans).
-- **Adaptação dinâmica à resolução do monitor** (`SystemParameters.WorkArea`) e barra de título escura nativa via DWM.
-- **Zoom persistente** salvo automaticamente em `%LocalAppData%\PerfMonitor\settings.json`.
+### ⚙️ Configurações, Temas, Zoom e Responsividade
+- Menu lateral recolhível no estilo do Windows 11, com a aba **Configurações** fixada na base (tema, taxa de atualização, janela suspensa, zoom, privilégios e segurança das fans).
+- **Modo Escuro, Modo Claro e Acompanhar o Windows:** detecta automaticamente o tema configurado no Windows (`AppsUseLightTheme`) e reage em tempo real quando o tema do sistema muda, incluindo a barra de título nativa (DWM) e todos os gráficos/dropdowns.
+- **Adaptação dinâmica à resolução do monitor** (`SystemParameters.WorkArea`).
+- **Zoom persistente** salvo automaticamente em `%LocalAppData%\PerfMonitor\settings.json` (ou ao lado do executável no modo Portable).
 
 ---
 
@@ -135,6 +140,27 @@ dotnet run
 dotnet build -c Release
 .\bin\Release\net10.0-windows\PerfMonitor.exe
 ```
+
+### Gerar versão Portable (Windows x64 — executável único autocontido)
+```powershell
+.\publish-portable.ps1
+```
+Gera a pasta `dist\PerfMonitor-Portable-win-x64\` e o arquivo `dist\PerfMonitor-Portable-win-x64.zip` (não exige .NET instalado no PC de destino e salva o `settings.json` na mesma pasta graças ao arquivo `portable.flag`).
+
+### 🐧 Versão Multiplataforma / Linux (Avalonia UI + `.AppImage` + Portable)
+O projeto `PerfMonitor.Avalonia` utiliza **Avalonia UI** (`.NET 10`) e roda nativamente em **Linux (x64)** e **Windows (x64)** com leitura nativa de `/proc`, `/sys/class/hwmon` (sensores + controle PWM de fans), `/sys/devices/virtual/dmi`, `nvidia-smi` e suporte a tema automático (Escuro/Claro).
+
+- **Executar no Linux / Windows:**
+  ```bash
+  dotnet run --project PerfMonitor.Avalonia/PerfMonitor.Avalonia.csproj
+  ```
+- **Gerar `.AppImage` e Portable `.tar.gz` no Linux:**
+  ```bash
+  chmod +x ./build-appimage.sh
+  ./build-appimage.sh
+  ```
+  Gera `dist/PerfMonitor-x86_64.AppImage` e `dist/PerfMonitor-Portable-linux-x64.tar.gz`.
+- **GitHub Actions:** o workflow `.github/workflows/release.yml` gera automaticamente o **`.AppImage` (Linux)**, **Portable Linux (`.tar.gz`)** e **Portable Windows (`.zip`)** sob demanda (*Run workflow*) ou ao criar uma tag `v*`.
 
 ---
 

@@ -16,8 +16,8 @@
         LocationChanged="Window_LocationChanged">
 
     <Border x:Name="RootBorder"
-            Background="#EE202020"
-            BorderBrush="#424242"
+            Background="{DynamicResource OverlayBgBrush}"
+            BorderBrush="{DynamicResource ControlBorderBrush}"
             BorderThickness="1"
             CornerRadius="8"
             Padding="10,8"
@@ -42,7 +42,7 @@
                     <TextBlock Text="Monitor de Desempenho"
                                FontSize="10.5"
                                FontWeight="SemiBold"
-                               Foreground="#C5C5C5"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
                                VerticalAlignment="Center" />
                 </StackPanel>
 
@@ -55,7 +55,7 @@
                         Width="22" Height="22"
                         Margin="8,0,2,0"
                         Background="Transparent"
-                        Foreground="#B0B0B0"
+                        Foreground="{DynamicResource TextSecondaryBrush}"
                         BorderThickness="0"
                         FontSize="11.5"
                         Cursor="Hand"
@@ -68,7 +68,7 @@
                         ToolTip="Fechar janela suspensa"
                         Width="22" Height="22"
                         Background="Transparent"
-                        Foreground="#B0B0B0"
+                        Foreground="{DynamicResource TextSecondaryBrush}"
                         BorderThickness="0"
                         FontSize="10"
                         Cursor="Hand"
@@ -81,8 +81,8 @@
                 <!-- CPU Row -->
                 <Border x:Name="CpuTile"
                         Visibility="{Binding ShowCpu, Converter={StaticResource BoolToVis}}"
-                        Background="#2B2B2B"
-                        BorderBrush="#3B3B3B"
+                        Background="{DynamicResource CardBgBrush}"
+                        BorderBrush="{DynamicResource BorderMainBrush}"
                         BorderThickness="1"
                         CornerRadius="4"
                         Padding="10,6"
@@ -97,7 +97,7 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="CpuLabel" Grid.Column="0" Text="CPU" FontSize="11" FontWeight="SemiBold" Foreground="#4CC2FF" Margin="0,0,12,0" VerticalAlignment="Center" />
                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                <TextBlock x:Name="CpuUsageText" Text="0%" FontSize="11.5" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                                <TextBlock x:Name="CpuUsageText" Text="0%" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
                                 <TextBlock x:Name="CpuTempText"
                                            Text=" · N/D"
                                            FontSize="10.5"
@@ -107,15 +107,15 @@
                             </StackPanel>
                         </Grid>
                         <ProgressBar x:Name="CpuBar" Height="3.5" Maximum="100" Value="0"
-                                     Margin="0,5,0,0" Background="#1C1C1C" Foreground="#4CC2FF" BorderThickness="0" />
+                                     Margin="0,5,0,0" Background="{DynamicResource ProgressTrackBrush}" Foreground="#4CC2FF" BorderThickness="0" />
                     </StackPanel>
                 </Border>
 
                 <!-- GPU Row -->
                 <Border x:Name="GpuTile"
                         Visibility="{Binding ShowGpu, Converter={StaticResource BoolToVis}}"
-                        Background="#2B2B2B"
-                        BorderBrush="#3B3B3B"
+                        Background="{DynamicResource CardBgBrush}"
+                        BorderBrush="{DynamicResource BorderMainBrush}"
                         BorderThickness="1"
                         CornerRadius="4"
                         Padding="10,6"
@@ -130,7 +130,7 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="GpuLabel" Grid.Column="0" Text="GPU" FontSize="11" FontWeight="SemiBold" Foreground="#00B7C3" Margin="0,0,12,0" VerticalAlignment="Center" />
                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                <TextBlock x:Name="GpuUsageText" Text="0%" FontSize="11.5" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                                <TextBlock x:Name="GpuUsageText" Text="0%" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
                                 <TextBlock x:Name="GpuTempText"
                                            Text=" · N/D"
                                            FontSize="10.5"
@@ -140,15 +140,15 @@
                             </StackPanel>
                         </Grid>
                         <ProgressBar x:Name="GpuBar" Height="3.5" Maximum="100" Value="0"
-                                     Margin="0,5,0,0" Background="#1C1C1C" Foreground="#00B7C3" BorderThickness="0" />
+                                     Margin="0,5,0,0" Background="{DynamicResource ProgressTrackBrush}" Foreground="#00B7C3" BorderThickness="0" />
                     </StackPanel>
                 </Border>
 
                 <!-- RAM Row -->
                 <Border x:Name="RamTile"
                         Visibility="{Binding ShowRam, Converter={StaticResource BoolToVis}}"
-                        Background="#2B2B2B"
-                        BorderBrush="#3B3B3B"
+                        Background="{DynamicResource CardBgBrush}"
+                        BorderBrush="{DynamicResource BorderMainBrush}"
                         BorderThickness="1"
                         CornerRadius="4"
                         Padding="10,6"
@@ -163,20 +163,20 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="Memória" FontSize="11" FontWeight="SemiBold" Foreground="#B469F5" Margin="0,0,12,0" VerticalAlignment="Center" />
                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                <TextBlock x:Name="RamUsageText" Text="0%" FontSize="11.5" FontWeight="SemiBold" Foreground="#FFFFFF" />
-                                <TextBlock x:Name="RamDetailText" Text=" (0,0/0,0 GB)" FontSize="10.5" Foreground="#B0B0B0" VerticalAlignment="Center" />
+                                <TextBlock x:Name="RamUsageText" Text="0%" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
+                                <TextBlock x:Name="RamDetailText" Text=" (0,0/0,0 GB)" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Grid>
                         <ProgressBar x:Name="RamBar" Height="3.5" Maximum="100" Value="0"
-                                     Margin="0,5,0,0" Background="#1C1C1C" Foreground="#B469F5" BorderThickness="0" />
+                                     Margin="0,5,0,0" Background="{DynamicResource ProgressTrackBrush}" Foreground="#B469F5" BorderThickness="0" />
                     </StackPanel>
                 </Border>
 
                 <!-- Disk Row -->
                 <Border x:Name="DiskTile"
                         Visibility="{Binding ShowDisk, Converter={StaticResource BoolToVis}}"
-                        Background="#2B2B2B"
-                        BorderBrush="#3B3B3B"
+                        Background="{DynamicResource CardBgBrush}"
+                        BorderBrush="{DynamicResource BorderMainBrush}"
                         BorderThickness="1"
                         CornerRadius="4"
                         Padding="10,6"
@@ -191,7 +191,7 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="Disco" FontSize="11" FontWeight="SemiBold" Foreground="#6CCB5F" Margin="0,0,12,0" VerticalAlignment="Center" />
                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                <TextBlock x:Name="DiskUsageText" Text="0%" FontSize="11.5" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                                <TextBlock x:Name="DiskUsageText" Text="0%" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
                                 <TextBlock x:Name="DiskTempText"
                                            Text=" · N/D"
                                            FontSize="10.5"
@@ -201,15 +201,15 @@
                             </StackPanel>
                         </Grid>
                         <ProgressBar x:Name="DiskBar" Height="3.5" Maximum="100" Value="0"
-                                     Margin="0,5,0,0" Background="#1C1C1C" Foreground="#6CCB5F" BorderThickness="0" />
+                                     Margin="0,5,0,0" Background="{DynamicResource ProgressTrackBrush}" Foreground="#6CCB5F" BorderThickness="0" />
                     </StackPanel>
                 </Border>
 
                 <!-- Network Row -->
                 <Border x:Name="NetTile"
                         Visibility="{Binding ShowNetwork, Converter={StaticResource BoolToVis}}"
-                        Background="#2B2B2B"
-                        BorderBrush="#3B3B3B"
+                        Background="{DynamicResource CardBgBrush}"
+                        BorderBrush="{DynamicResource BorderMainBrush}"
                         BorderThickness="1"
                         CornerRadius="4"
                         Padding="10,6"
@@ -230,10 +230,10 @@
                                        VerticalAlignment="Center"
                                        FontSize="10.5"
                                        FontWeight="SemiBold"
-                                       Foreground="#F3F3F3" />
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
                         </Grid>
                         <ProgressBar x:Name="NetBar" Height="3.5" Maximum="100" Value="0"
-                                     Margin="0,5,0,0" Background="#1C1C1C" Foreground="#E08B3E" BorderThickness="0" />
+                                     Margin="0,5,0,0" Background="{DynamicResource ProgressTrackBrush}" Foreground="#E08B3E" BorderThickness="0" />
                     </StackPanel>
                 </Border>
 
@@ -241,7 +241,7 @@
                 <TextBlock x:Name="EmptyHintText"
                            Text="Nenhum componente marcado"
                            FontSize="11"
-                           Foreground="#9E9E9E"
+                           Foreground="{DynamicResource TextSecondaryBrush}"
                            Margin="4"
                            Visibility="Collapsed" />
             </StackPanel>
@@ -249,8 +249,8 @@
             <!-- Quick inline settings drawer -->
             <Border x:Name="QuickSettingsPanel"
                     Visibility="Collapsed"
-                    Background="#252525"
-                    BorderBrush="#3D3D3D"
+                    Background="{DynamicResource SubCardBgBrush}"
+                    BorderBrush="{DynamicResource ControlBorderBrush}"
                     BorderThickness="1"
                     CornerRadius="4"
                     Padding="8"
@@ -259,14 +259,14 @@
                     <TextBlock Text="Componentes na janela suspensa:"
                                FontSize="10.5"
                                FontWeight="SemiBold"
-                               Foreground="#C5C5C5"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
                                Margin="0,0,0,6" />
                     <CheckBox Content="CPU" IsChecked="{Binding ShowCpu}" Style="{StaticResource ModernCheckBoxStyle}" Margin="0,2" />
                     <CheckBox Content="GPU" IsChecked="{Binding ShowGpu}" Style="{StaticResource ModernCheckBoxStyle}" Margin="0,2" />
                     <CheckBox Content="Memória RAM" IsChecked="{Binding ShowRam}" Style="{StaticResource ModernCheckBoxStyle}" Margin="0,2" />
                     <CheckBox Content="Disco" IsChecked="{Binding ShowDisk}" Style="{StaticResource ModernCheckBoxStyle}" Margin="0,2" />
                     <CheckBox Content="Rede" IsChecked="{Binding ShowNetwork}" Style="{StaticResource ModernCheckBoxStyle}" Margin="0,2" />
-                    <Separator Background="#3A3A3A" Margin="0,5" />
+                    <Separator Background="{DynamicResource BorderMainBrush}" Margin="0,5" />
                     <CheckBox Content="Mostrar Temperaturas" IsChecked="{Binding ShowTemperatures}" Style="{StaticResource ModernCheckBoxStyle}" Margin="0,2" />
                     <CheckBox Content="Layout Horizontal" IsChecked="{Binding HorizontalLayout}" Style="{StaticResource ModernCheckBoxStyle}" Margin="0,2" />
                 </StackPanel>

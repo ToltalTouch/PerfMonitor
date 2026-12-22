@@ -26,19 +26,30 @@ public partial class MainWindow : Window
         Processes,
         Fans,
         Hardware,
+        HwMonitor,
         Drivers,
         Settings
     }
 
-    private static readonly SolidColorBrush MutedBrush = Freeze(Color.FromRgb(166, 166, 166));
-    private static readonly SolidColorBrush HotTempBrush = Freeze(Color.FromRgb(255, 118, 118));
-    private static readonly SolidColorBrush WarmTempBrush = Freeze(Color.FromRgb(245, 158, 11));
-    private static readonly SolidColorBrush CoolTempBrush = Freeze(Color.FromRgb(108, 203, 95));
-    private static readonly SolidColorBrush InactiveCardBrush = Freeze(Color.FromRgb(58, 58, 58));
+    private static readonly SolidColorBrush MutedBrushDark = Freeze(Color.FromRgb(166, 166, 166));
+    private static readonly SolidColorBrush MutedBrushLight = Freeze(Color.FromRgb(100, 116, 139));
+    private static readonly SolidColorBrush HotTempBrushDark = Freeze(Color.FromRgb(255, 118, 118));
+    private static readonly SolidColorBrush HotTempBrushLight = Freeze(Color.FromRgb(220, 38, 38));
+    private static readonly SolidColorBrush WarmTempBrushDark = Freeze(Color.FromRgb(245, 158, 11));
+    private static readonly SolidColorBrush WarmTempBrushLight = Freeze(Color.FromRgb(217, 119, 6));
+    private static readonly SolidColorBrush CoolTempBrushDark = Freeze(Color.FromRgb(108, 203, 95));
+    private static readonly SolidColorBrush CoolTempBrushLight = Freeze(Color.FromRgb(22, 163, 74));
+    private static readonly SolidColorBrush DarkInactiveCardBrush = Freeze(Color.FromRgb(58, 58, 58));
+    private static readonly SolidColorBrush LightInactiveCardBrush = Freeze(Color.FromRgb(220, 220, 220));
     private static readonly SolidColorBrush CpuAccentBrush = Freeze(Color.FromRgb(76, 194, 255));
     private static readonly SolidColorBrush GpuAccentBrush = Freeze(Color.FromRgb(0, 183, 195));
     private static readonly SolidColorBrush RamAccentBrush = Freeze(Color.FromRgb(180, 105, 245));
     private static readonly SolidColorBrush DiskAccentBrush = Freeze(Color.FromRgb(108, 203, 95));
+
+    private static SolidColorBrush MutedBrush => ThemeManager.IsDarkActive ? MutedBrushDark : MutedBrushLight;
+    private static SolidColorBrush HotTempBrush => ThemeManager.IsDarkActive ? HotTempBrushDark : HotTempBrushLight;
+    private static SolidColorBrush WarmTempBrush => ThemeManager.IsDarkActive ? WarmTempBrushDark : WarmTempBrushLight;
+    private static SolidColorBrush CoolTempBrush => ThemeManager.IsDarkActive ? CoolTempBrushDark : CoolTempBrushLight;
 
     private static SolidColorBrush Freeze(Color c)
     {
@@ -52,6 +63,7 @@ public partial class MainWindow : Window
     private readonly OverlaySettings _overlaySettings;
     private readonly DispatcherTimer _updateTimer;
     private readonly BulkProcessCollection _processItems = [];
+    private readonly TrayIconService _trayIconService;
 
     private SolidColorBrush _cpuBrandBrush = CpuAccentBrush;
     private SolidColorBrush _gpuBrandBrush = GpuAccentBrush;
@@ -62,6 +74,8 @@ public partial class MainWindow : Window
     private ComponentFilter _activeFilter = ComponentFilter.Cpu;
     private ActivePage _activePage = ActivePage.Overview;
     private bool _isPolling;
+    private bool _forceExit;
+    private WindowState _lastNonMinimizedState = WindowState.Normal;
     private string? _selectedProcessKey;
     private HardwareSnapshot? _lastSnapshot;
 
@@ -78,6 +92,15 @@ public partial class MainWindow : Window
 
         _overlaySettings = SettingsService.Load();
         _overlaySettings.PropertyChanged += (_, _) => SettingsService.Save(_overlaySettings);
+
+        ThemeManager.ApplyTheme(_overlaySettings.ThemeMode);
+        ThemeManager.ApplyWindowChrome(this);
+        ThemeManager.ThemeChanged += (_, _) => HighlightActiveCard();
+
+        _trayIconService = new TrayIconService();
+        _trayIconService.RestoreRequested += (_, _) => RestoreFromTray();
+        _trayIconService.ToggleOverlayRequested += (_, _) => ToggleOverlay();
+        _trayIconService.ExitRequested += (_, _) => ExitApplication();
 
         ApplyZoom(_overlaySettings.UiZoom, save: false);
         ApplySidebarState(_overlaySettings.SidebarCollapsed, save: false);
@@ -103,8 +126,9 @@ public partial class MainWindow : Window
                 : Visibility.Collapsed;
         };
 
-        // Wire HardwareSpecsPage & DriversPage events
+        // Wire HardwareSpecsPage, HwMonitorCpuZPage & DriversPage events
         HardwareSpecsPage.StatusMessage += (_, msg) => StatusText.Text = msg;
+        HwMonitorCpuZPage.StatusMessage += (_, msg) => StatusText.Text = msg;
         DriversPage.StatusMessage += (_, msg) => StatusText.Text = msg;
         DriversPage.RequestAdminElevation += (_, _) => RestartAdminBtn_Click(this, new RoutedEventArgs());
 
@@ -118,9 +142,23 @@ public partial class MainWindow : Window
             SettingsService.Save(_overlaySettings);
             StatusText.Text = $"Taxa de atualização alterada para {ms / 1000.0:0.0} s.";
         };
+        SettingsPage.ThemeModeChanged += (_, mode) =>
+        {
+            _overlaySettings.ThemeMode = mode;
+            ThemeManager.ApplyTheme(mode);
+            SettingsService.Save(_overlaySettings);
+            string label = mode switch
+            {
+                AppThemeMode.Dark => "Modo Escuro",
+                AppThemeMode.Light => "Modo Claro",
+                _ => "Acompanhar o Windows"
+            };
+            StatusText.Text = $"Tema alterado para: {label}.";
+        };
         SettingsPage.ZoomDeltaRequested += (_, delta) => ApplyZoom(_overlaySettings.UiZoom + delta, save: true);
         SettingsPage.ZoomResetRequested += (_, _) => ApplyZoom(1.0, save: true);
         SettingsPage.RequestAdminElevation += (_, _) => RestartAdminBtn_Click(this, new RoutedEventArgs());
+        SettingsPage.HideToTrayRequested += (_, _) => HideToTray();
 
         if (_hardwareService.IsAdministrator)
         {
@@ -151,8 +189,55 @@ public partial class MainWindow : Window
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
-        var hwnd = new WindowInteropHelper(this).Handle;
-        NativeMethods.EnableDarkTitleBar(hwnd);
+        ThemeManager.ApplyWindowChrome(this);
+    }
+
+    private void Window_StateChanged(object? sender, EventArgs e)
+    {
+        if (WindowState == WindowState.Minimized)
+        {
+            if (_overlaySettings.HideToTrayOnMinimize)
+                HideToTray();
+        }
+        else
+        {
+            _lastNonMinimizedState = WindowState;
+        }
+    }
+
+    private void HideToTrayHeaderBtn_Click(object sender, RoutedEventArgs e)
+    {
+        HideToTray();
+    }
+
+    private void HideToTray()
+    {
+        if (WindowState != WindowState.Minimized)
+            _lastNonMinimizedState = WindowState;
+
+        ShowInTaskbar = false;
+        Hide();
+        _trayIconService.ShowHiddenNotification();
+    }
+
+    private void RestoreFromTray()
+    {
+        ShowInTaskbar = true;
+        Show();
+        if (WindowState == WindowState.Minimized)
+            WindowState = _lastNonMinimizedState == WindowState.Maximized
+                ? WindowState.Maximized
+                : WindowState.Normal;
+        Activate();
+        Topmost = true;
+        Topmost = false;
+        Focus();
+    }
+
+    private void ExitApplication()
+    {
+        _forceExit = true;
+        Close();
     }
 
     private void AdaptInitialWindowSizeToMonitor()
@@ -199,6 +284,7 @@ public partial class MainWindow : Window
         NavProcessesLabel.Visibility = labelVis;
         NavFansLabel.Visibility = labelVis;
         NavHardwareLabel.Visibility = labelVis;
+        NavHwMonitorLabel.Visibility = labelVis;
         NavDriversLabel.Visibility = labelVis;
         NavSettingsLabel.Visibility = labelVis;
 
@@ -209,7 +295,7 @@ public partial class MainWindow : Window
         SidebarToggleBtn.HorizontalContentAlignment = alignment;
         SidebarToggleBtn.Padding = padding;
 
-        foreach (RadioButton navBtn in new[] { NavOverviewBtn, NavDashboardBtn, NavProcessesBtn, NavFansBtn, NavHardwareBtn, NavDriversBtn, NavSettingsBtn })
+        foreach (RadioButton navBtn in new[] { NavOverviewBtn, NavDashboardBtn, NavProcessesBtn, NavFansBtn, NavHardwareBtn, NavHwMonitorBtn, NavDriversBtn, NavSettingsBtn })
         {
             navBtn.HorizontalContentAlignment = alignment;
             navBtn.Padding = padding;
@@ -262,6 +348,10 @@ public partial class MainWindow : Window
         HardwareSpecsPage.Visibility = Visibility.Collapsed;
         HardwareRow.MinHeight = 0;
         HardwareRow.Height = new GridLength(0);
+
+        HwMonitorCpuZPage.Visibility = Visibility.Collapsed;
+        HwMonitorRow.MinHeight = 0;
+        HwMonitorRow.Height = new GridLength(0);
 
         DriversPage.Visibility = Visibility.Collapsed;
         DriversRow.MinHeight = 0;
@@ -377,6 +467,26 @@ public partial class MainWindow : Window
                 HardwareRow.Height = new GridLength(1, GridUnitType.Star);
 
                 _ = HardwareSpecsPage.EnsureLoadedAsync();
+                break;
+
+            case ActivePage.HwMonitor:
+                HeaderPageIcon.Text = "\uE9D2";
+                HeaderPageTitle.Text = "HWMonitor & CPU-Z";
+
+                DashboardScrollViewer.Visibility = Visibility.Collapsed;
+                MainGridSplitter.Visibility = Visibility.Collapsed;
+                ProcessesCard.Visibility = Visibility.Collapsed;
+                HwMonitorCpuZPage.Visibility = Visibility.Visible;
+
+                DashboardRow.MinHeight = 0;
+                DashboardRow.Height = new GridLength(0);
+                SplitterRow.Height = new GridLength(0);
+                ProcessesRow.MinHeight = 0;
+                ProcessesRow.Height = new GridLength(0);
+                HwMonitorRow.MinHeight = 110;
+                HwMonitorRow.Height = new GridLength(1, GridUnitType.Star);
+
+                _ = HwMonitorCpuZPage.EnsureCpuZLoadedAsync();
                 break;
 
             case ActivePage.Drivers:
@@ -627,26 +737,33 @@ public partial class MainWindow : Window
             bool groupByApp = GroupByAppCheck.IsChecked == true;
             bool needProcesses = _activePage is ActivePage.Overview or ActivePage.Processes;
 
-            var (snapshot, processes, fanTelemetry) = await Task.Run(() =>
+            var (snapshot, processes, fanTelemetry, allSensors) = await Task.Run(() =>
             {
                 var procs = needProcesses
                     ? _processService.CollectProcesses(filter, search, groupByApp)
                     : null;
                 var hw = _hardwareService.CollectSnapshot(_processService.LastTotalGpuUsagePercent);
                 var fans = _hardwareService.ReadFanTelemetry();
-                return (hw, procs, fans);
+                var sensors = _hardwareService.ReadAllSensors();
+                return (hw, procs, fans, sensors);
             });
 
             _lastSnapshot = snapshot;
             UpdateHardwareUi(snapshot);
             DetailedDashboardPage.UpdateMetrics(snapshot);
             FanControlPage.UpdateLiveTelemetry(snapshot, fanTelemetry);
+            HwMonitorCpuZPage.UpdateLiveData(snapshot, allSensors);
 
             if (processes is not null)
                 UpdateProcessesGrid(processes);
 
             if (_overlayWindow is { IsVisible: true })
                 _overlayWindow.UpdateMetrics(snapshot);
+
+            string cpuTempStr = snapshot.CpuTemperatureC.HasValue ? $" {snapshot.CpuTemperatureC.Value:F0}°C" : "";
+            string gpuTempStr = snapshot.GpuTemperatureC.HasValue ? $" {snapshot.GpuTemperatureC.Value:F0}°C" : "";
+            _trayIconService.UpdateTooltip(
+                $"PerfMonitor | CPU {snapshot.CpuUsagePercent:F0}%{cpuTempStr} • GPU {snapshot.GpuUsagePercent:F0}%{gpuTempStr} • RAM {snapshot.RamUsagePercent:F0}%");
         }
         catch (Exception ex)
         {
@@ -932,10 +1049,11 @@ public partial class MainWindow : Window
 
     private void HighlightActiveCard()
     {
-        CpuCard.BorderBrush = _activeFilter == ComponentFilter.Cpu ? _cpuBrandBrush : InactiveCardBrush;
-        GpuCard.BorderBrush = _activeFilter == ComponentFilter.Gpu ? _gpuBrandBrush : InactiveCardBrush;
-        RamCard.BorderBrush = _activeFilter == ComponentFilter.Memory ? RamAccentBrush : InactiveCardBrush;
-        DiskCard.BorderBrush = _activeFilter == ComponentFilter.Disk ? DiskAccentBrush : InactiveCardBrush;
+        var inactive = ThemeManager.IsDarkActive ? DarkInactiveCardBrush : LightInactiveCardBrush;
+        CpuCard.BorderBrush = _activeFilter == ComponentFilter.Cpu ? _cpuBrandBrush : inactive;
+        GpuCard.BorderBrush = _activeFilter == ComponentFilter.Gpu ? _gpuBrandBrush : inactive;
+        RamCard.BorderBrush = _activeFilter == ComponentFilter.Memory ? RamAccentBrush : inactive;
+        DiskCard.BorderBrush = _activeFilter == ComponentFilter.Disk ? DiskAccentBrush : inactive;
     }
 
     private void CpuCard_Click(object sender, MouseButtonEventArgs e) => FilterCpuBtn.IsChecked = true;
@@ -1130,6 +1248,8 @@ public partial class MainWindow : Window
             var elevatedProcess = Process.Start(startInfo);
             if (elevatedProcess is not null)
             {
+                _forceExit = true;
+                _trayIconService.Dispose();
                 Application.Current.Shutdown();
             }
             else
@@ -1154,9 +1274,18 @@ public partial class MainWindow : Window
 
     private void Window_Closing(object? sender, CancelEventArgs e)
     {
+        if (!_forceExit && _overlaySettings.HideToTrayOnClose)
+        {
+            e.Cancel = true;
+            HideToTray();
+            return;
+        }
+
         _updateTimer.Stop();
+        ThemeManager.Cleanup();
         FanControlPage.OnApplicationClosing();
         SettingsService.Save(_overlaySettings);
+        _trayIconService.Dispose();
 
         if (_overlayWindow is not null)
         {

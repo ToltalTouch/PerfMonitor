@@ -5,8 +5,8 @@
              UseLayoutRounding="True"
              ClipToBounds="True">
     <Border x:Name="ChartFrame"
-            Background="#1B1B1B"
-            BorderBrush="#3C3C3C"
+            Background="{DynamicResource RecessedBgBrush}"
+            BorderBrush="{DynamicResource BorderMainBrush}"
             BorderThickness="1"
             CornerRadius="3"
             SnapsToDevicePixels="True">

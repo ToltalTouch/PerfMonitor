@@ -8,10 +8,19 @@ namespace PerfMonitor.Views;
 
 public partial class DetailedDashboardView : UserControl
 {
-    private static readonly SolidColorBrush MutedBrush = Freeze(Color.FromRgb(166, 166, 166));
-    private static readonly SolidColorBrush HotBrush = Freeze(Color.FromRgb(255, 118, 118));
-    private static readonly SolidColorBrush WarmBrush = Freeze(Color.FromRgb(245, 158, 11));
-    private static readonly SolidColorBrush CoolBrush = Freeze(Color.FromRgb(108, 203, 95));
+    private static readonly SolidColorBrush MutedBrushDark = Freeze(Color.FromRgb(166, 166, 166));
+    private static readonly SolidColorBrush MutedBrushLight = Freeze(Color.FromRgb(100, 116, 139));
+    private static readonly SolidColorBrush HotBrushDark = Freeze(Color.FromRgb(255, 118, 118));
+    private static readonly SolidColorBrush HotBrushLight = Freeze(Color.FromRgb(220, 38, 38));
+    private static readonly SolidColorBrush WarmBrushDark = Freeze(Color.FromRgb(245, 158, 11));
+    private static readonly SolidColorBrush WarmBrushLight = Freeze(Color.FromRgb(217, 119, 6));
+    private static readonly SolidColorBrush CoolBrushDark = Freeze(Color.FromRgb(108, 203, 95));
+    private static readonly SolidColorBrush CoolBrushLight = Freeze(Color.FromRgb(22, 163, 74));
+
+    private static SolidColorBrush MutedBrush => ThemeManager.IsDarkActive ? MutedBrushDark : MutedBrushLight;
+    private static SolidColorBrush HotBrush => ThemeManager.IsDarkActive ? HotBrushDark : HotBrushLight;
+    private static SolidColorBrush WarmBrush => ThemeManager.IsDarkActive ? WarmBrushDark : WarmBrushLight;
+    private static SolidColorBrush CoolBrush => ThemeManager.IsDarkActive ? CoolBrushDark : CoolBrushLight;
 
     private static SolidColorBrush Freeze(Color c)
     {

@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using PerfMonitor.Helpers;
 using PerfMonitor.Models;
 
 namespace PerfMonitor.Views;
@@ -24,9 +25,11 @@ public partial class SettingsView : UserControl
 
     public event EventHandler? ToggleOverlayRequested;
     public event EventHandler<int>? RefreshIntervalChanged;
+    public event EventHandler<AppThemeMode>? ThemeModeChanged;
     public event EventHandler<double>? ZoomDeltaRequested;
     public event EventHandler? ZoomResetRequested;
     public event EventHandler? RequestAdminElevation;
+    public event EventHandler? HideToTrayRequested;
 
     public SettingsView()
     {
@@ -39,8 +42,12 @@ public partial class SettingsView : UserControl
         DataContext = settings;
 
         SelectRefreshComboByMs(settings.RefreshIntervalMs);
+        SelectThemeCombo(settings.ThemeMode);
+        UpdateThemeSubtitle();
         UpdateZoomDisplay(settings.UiZoom);
         UpdateOverlayState(false);
+
+        ThemeManager.ThemeChanged += (_, _) => UpdateThemeSubtitle();
 
         if (isAdmin)
         {
@@ -70,9 +77,35 @@ public partial class SettingsView : UserControl
         else
         {
             OverlayBtnLabel.Text = "Janela Suspensa: OFF";
-            ToggleOverlayBtn.Background = InactiveBg;
-            ToggleOverlayBtn.BorderBrush = InactiveBorder;
-            ToggleOverlayBtn.Foreground = DefaultFg;
+            ToggleOverlayBtn.ClearValue(BackgroundProperty);
+            ToggleOverlayBtn.ClearValue(BorderBrushProperty);
+            ToggleOverlayBtn.ClearValue(ForegroundProperty);
+        }
+    }
+
+    private void SelectThemeCombo(AppThemeMode mode)
+    {
+        ThemeModeCombo.SelectedIndex = mode switch
+        {
+            AppThemeMode.Dark => 1,
+            AppThemeMode.Light => 2,
+            _ => 0
+        };
+    }
+
+    private void UpdateThemeSubtitle()
+    {
+        string winTheme = ThemeManager.IsWindowsDarkMode() ? "Escuro" : "Claro";
+        ThemeModeSubtitle.Text = $"Tema atual do Windows: {winTheme} • Pode ser alterado manualmente ou acompanhado automaticamente";
+    }
+
+    private void ThemeModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_initializing) return;
+        if (ThemeModeCombo.SelectedItem is ComboBoxItem item &&
+            Enum.TryParse<AppThemeMode>(item.Tag?.ToString(), out var mode))
+        {
+            ThemeModeChanged?.Invoke(this, mode);
         }
     }
 
@@ -119,4 +152,7 @@ public partial class SettingsView : UserControl
 
     private void RequestAdminBtn_Click(object sender, RoutedEventArgs e) =>
         RequestAdminElevation?.Invoke(this, EventArgs.Empty);
+
+    private void HideToTrayBtn_Click(object sender, RoutedEventArgs e) =>
+        HideToTrayRequested?.Invoke(this, EventArgs.Empty);
 }

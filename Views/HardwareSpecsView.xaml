@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:PerfMonitor.Controls"
              FontFamily="{StaticResource WinFont}"
-             Foreground="#F3F3F3"
+             Foreground="{DynamicResource TextPrimaryBrush}"
              UseLayoutRounding="True"
              SnapsToDevicePixels="True">
 
@@ -14,8 +14,8 @@
                     <ColumnDefinition Width="138" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{Binding Label}" FontSize="11.5" Foreground="#9A9A9A" />
-                <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="11.5" FontWeight="SemiBold" Foreground="#F3F3F3"
+                <TextBlock Grid.Column="0" Text="{Binding Label}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
+                <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"
                            TextWrapping="Wrap" />
             </Grid>
         </DataTemplate>
@@ -29,8 +29,8 @@
 
         <!-- Header Bar -->
         <Border Grid.Row="0"
-                Background="#2B2B2B"
-                BorderBrush="#3A3A3A"
+                Background="{DynamicResource CardBgBrush}"
+                BorderBrush="{DynamicResource BorderMainBrush}"
                 BorderThickness="1"
                 CornerRadius="8"
                 Padding="12,10"
@@ -40,11 +40,11 @@
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Text="&#xE950;" FontFamily="{StaticResource WinIconFont}" FontSize="15"
                                    Foreground="#60CDFF" VerticalAlignment="Center" Margin="0,0,8,0" />
-                        <TextBlock Text="Peças e Modelos do Computador" FontSize="14.5" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                        <TextBlock Text="Peças e Modelos do Computador" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
                     </StackPanel>
                     <TextBlock x:Name="ScanStatusText"
                                Text="Identificando componentes instalados..."
-                               FontSize="11" Foreground="#9A9A9A" Margin="0,2,0,0" />
+                               FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0" />
                 </StackPanel>
 
                 <WrapPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
@@ -84,14 +84,14 @@
                 <!-- CPU + Motherboard Row -->
                 <UniformGrid Columns="2" Margin="0,0,0,8">
                     <!-- CPU -->
-                    <Border Background="#2B2B2B" BorderBrush="#3A3A3A" BorderThickness="1" CornerRadius="8" Padding="14,11" Margin="0,0,4,0">
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="14,11" Margin="0,0,4,0">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                 <Border x:Name="CpuSpecAccentBar" Width="3" Height="16" CornerRadius="1.5" Background="#4CC2FF" Margin="0,0,8,0" />
                                 <controls:BrandLogoControl x:Name="CpuSpecBrandLogo" Width="24" Height="24" Margin="0,0,8,0" VerticalAlignment="Center" />
                                 <TextBlock x:Name="CpuSpecIconGlyph" Text="&#xE950;" FontFamily="{StaticResource WinIconFont}" FontSize="13"
                                            Foreground="#4CC2FF" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                <TextBlock Text="Processador (CPU)" FontSize="13" FontWeight="SemiBold" Foreground="#FFFFFF" VerticalAlignment="Center" />
+                                <TextBlock Text="Processador (CPU)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" VerticalAlignment="Center" />
                             </StackPanel>
                             <TextBlock x:Name="CpuModelTitle" Text="—" FontSize="13.5" FontWeight="SemiBold" Foreground="#4CC2FF"
                                        TextWrapping="Wrap" Margin="0,0,0,8" />
@@ -100,13 +100,13 @@
                     </Border>
 
                     <!-- Motherboard & BIOS -->
-                    <Border Background="#2B2B2B" BorderBrush="#3A3A3A" BorderThickness="1" CornerRadius="8" Padding="14,11" Margin="4,0,0,0">
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="14,11" Margin="4,0,0,0">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                 <Border Width="3" Height="15" CornerRadius="1.5" Background="#60CDFF" Margin="0,0,8,0" />
                                 <TextBlock Text="&#xE964;" FontFamily="{StaticResource WinIconFont}" FontSize="13"
                                            Foreground="#60CDFF" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                <TextBlock Text="Placa-mãe e BIOS" FontSize="13" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                                <TextBlock Text="Placa-mãe e BIOS" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
                             </StackPanel>
                             <TextBlock x:Name="MotherboardTitle" Text="—" FontSize="13.5" FontWeight="SemiBold" Foreground="#60CDFF"
                                        TextWrapping="Wrap" Margin="0,0,0,8" />
@@ -116,19 +116,19 @@
                 </UniformGrid>
 
                 <!-- GPU(s) Card -->
-                <Border Background="#2B2B2B" BorderBrush="#3A3A3A" BorderThickness="1" CornerRadius="8" Padding="14,11" Margin="0,0,0,8">
+                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="14,11" Margin="0,0,0,8">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                             <Border Width="3" Height="15" CornerRadius="1.5" Background="#00B7C3" Margin="0,0,8,0" />
                             <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource WinIconFont}" FontSize="13"
                                        Foreground="#00B7C3" VerticalAlignment="Center" Margin="0,0,6,0" />
-                            <TextBlock Text="Placa(s) de Vídeo (GPU)" FontSize="13" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                            <TextBlock Text="Placa(s) de Vídeo (GPU)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
                         </StackPanel>
 
                         <ItemsControl x:Name="GpusList">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="#222222" BorderBrush="#353535" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,6">
+                                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,6">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="2*" />
@@ -140,20 +140,20 @@
                                                 <controls:BrandLogoControl Brand="{Binding Brand}" Width="26" Height="26" Margin="0,0,10,0" VerticalAlignment="Center" />
                                                 <StackPanel VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding Model}" FontSize="12.5" FontWeight="SemiBold" Foreground="{Binding BrandColorHex}" TextWrapping="Wrap" />
-                                                    <TextBlock Text="{Binding Manufacturer}" FontSize="10.5" Foreground="#9A9A9A" />
+                                                    <TextBlock Text="{Binding Manufacturer}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
                                                 </StackPanel>
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                <TextBlock Text="VRAM Dedicada" FontSize="10" Foreground="#8A8A8A" />
-                                                <TextBlock Text="{Binding VramText}" FontSize="12" FontWeight="SemiBold" Foreground="#F3F3F3" />
+                                                <TextBlock Text="VRAM Dedicada" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                                <TextBlock Text="{Binding VramText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                                                <TextBlock Text="Driver" FontSize="10" Foreground="#8A8A8A" />
-                                                <TextBlock Text="{Binding DriverVersion}" FontSize="11.5" Foreground="#E0E0E0" />
+                                                <TextBlock Text="Driver" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                                <TextBlock Text="{Binding DriverVersion}" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="3" VerticalAlignment="Center">
-                                                <TextBlock Text="Modo de Vídeo" FontSize="10" Foreground="#8A8A8A" />
-                                                <TextBlock Text="{Binding ResolutionText}" FontSize="11.5" Foreground="#E0E0E0" />
+                                                <TextBlock Text="Modo de Vídeo" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                                <TextBlock Text="{Binding ResolutionText}" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" />
                                             </StackPanel>
                                         </Grid>
                                     </Border>
@@ -164,22 +164,22 @@
                 </Border>
 
                 <!-- RAM Modules Card -->
-                <Border Background="#2B2B2B" BorderBrush="#3A3A3A" BorderThickness="1" CornerRadius="8" Padding="14,11" Margin="0,0,0,8">
+                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="14,11" Margin="0,0,0,8">
                     <StackPanel>
                         <DockPanel Margin="0,0,0,8">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Border Width="3" Height="15" CornerRadius="1.5" Background="#B469F5" Margin="0,0,8,0" />
-                                <TextBlock Text="Memória RAM (Pentes Instalados)" FontSize="13" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                                <TextBlock Text="Memória RAM (Pentes Instalados)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
                             </StackPanel>
-                            <Border HorizontalAlignment="Right" Background="#202020" BorderBrush="#3A3A3A" BorderThickness="1" CornerRadius="4" Padding="8,2">
-                                <TextBlock x:Name="RamSummaryBadge" Text="—" FontSize="11" FontWeight="SemiBold" Foreground="#D4A5FF" />
+                            <Border HorizontalAlignment="Right" Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="8,2">
+                                <TextBlock x:Name="RamSummaryBadge" Text="—" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource RamAccentTextBrush}" />
                             </Border>
                         </DockPanel>
 
                         <ItemsControl x:Name="RamSticksList">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="#222222" BorderBrush="#353535" BorderThickness="1" CornerRadius="6" Padding="12,7" Margin="0,0,0,5">
+                                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="12,7" Margin="0,0,0,5">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="1.2*" />
@@ -189,28 +189,28 @@
                                                 <ColumnDefinition Width="1.8*" />
                                             </Grid.ColumnDefinitions>
                                             <StackPanel Grid.Column="0">
-                                                <TextBlock Text="Slot" FontSize="9.5" Foreground="#8A8A8A" />
-                                                <TextBlock Text="{Binding Slot}" FontSize="11.5" FontWeight="SemiBold" Foreground="#F3F3F3" />
+                                                <TextBlock Text="Slot" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" />
+                                                <TextBlock Text="{Binding Slot}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="1">
-                                                <TextBlock Text="Capacidade" FontSize="9.5" Foreground="#8A8A8A" />
-                                                <TextBlock Text="{Binding CapacityText}" FontSize="11.5" FontWeight="SemiBold" Foreground="#D4A5FF" />
+                                                <TextBlock Text="Capacidade" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" />
+                                                <TextBlock Text="{Binding CapacityText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource RamAccentTextBrush}" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="2">
-                                                <TextBlock Text="Tipo / Clock" FontSize="9.5" Foreground="#8A8A8A" />
-                                                <TextBlock FontSize="11.5" Foreground="#E0E0E0">
+                                                <TextBlock Text="Tipo / Clock" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" />
+                                                <TextBlock FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}">
                                                     <Run Text="{Binding MemoryTypeText}" />
                                                     <Run Text=" · " Foreground="#777777" />
                                                     <Run Text="{Binding SpeedText}" />
                                                 </TextBlock>
                                             </StackPanel>
                                             <StackPanel Grid.Column="3">
-                                                <TextBlock Text="Fabricante" FontSize="9.5" Foreground="#8A8A8A" />
-                                                <TextBlock Text="{Binding Manufacturer}" FontSize="11.5" FontWeight="SemiBold" Foreground="#F3F3F3" />
+                                                <TextBlock Text="Fabricante" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" />
+                                                <TextBlock Text="{Binding Manufacturer}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="4">
-                                                <TextBlock Text="Modelo (Part Number)" FontSize="9.5" Foreground="#8A8A8A" />
-                                                <TextBlock Text="{Binding PartNumber}" FontSize="11.5" Foreground="#C5C5C5" />
+                                                <TextBlock Text="Modelo (Part Number)" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" />
+                                                <TextBlock Text="{Binding PartNumber}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
                                             </StackPanel>
                                         </Grid>
                                     </Border>
@@ -221,19 +221,19 @@
                 </Border>
 
                 <!-- Storage Drives Card -->
-                <Border Background="#2B2B2B" BorderBrush="#3A3A3A" BorderThickness="1" CornerRadius="8" Padding="14,11" Margin="0,0,0,8">
+                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="14,11" Margin="0,0,0,8">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                             <Border Width="3" Height="15" CornerRadius="1.5" Background="#6CCB5F" Margin="0,0,8,0" />
                             <TextBlock Text="&#xEDA2;" FontFamily="{StaticResource WinIconFont}" FontSize="13"
                                        Foreground="#6CCB5F" VerticalAlignment="Center" Margin="0,0,6,0" />
-                            <TextBlock Text="Armazenamento (SSDs e HDs)" FontSize="13" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                            <TextBlock Text="Armazenamento (SSDs e HDs)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
                         </StackPanel>
 
                         <ItemsControl x:Name="DisksList">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="#222222" BorderBrush="#353535" BorderThickness="1" CornerRadius="6" Padding="12,7" Margin="0,0,0,5">
+                                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="12,7" Margin="0,0,0,5">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="2.1*" />
@@ -242,25 +242,25 @@
                                                 <ColumnDefinition Width="0.8*" />
                                             </Grid.ColumnDefinitions>
                                             <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                                                <TextBlock Text="Modelo" FontSize="9.5" Foreground="#8A8A8A" />
+                                                <TextBlock Text="Modelo" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" />
                                                 <TextBlock Text="{Binding Model}" FontSize="12" FontWeight="SemiBold" Foreground="#8DE082" TextWrapping="Wrap" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                <TextBlock Text="Capacidade" FontSize="9.5" Foreground="#8A8A8A" />
-                                                <TextBlock Text="{Binding CapacityText}" FontSize="11.5" FontWeight="SemiBold" Foreground="#F3F3F3" />
+                                                <TextBlock Text="Capacidade" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" />
+                                                <TextBlock Text="{Binding CapacityText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                                                <TextBlock Text="Tipo / Interface" FontSize="9.5" Foreground="#8A8A8A" />
-                                                <TextBlock FontSize="11.5" Foreground="#E0E0E0">
+                                                <TextBlock Text="Tipo / Interface" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" />
+                                                <TextBlock FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}">
                                                     <Run Text="{Binding MediaTypeText}" />
-                                                    <Run Text=" (" Foreground="#888888" />
+                                                    <Run Text=" (" Foreground="{DynamicResource TextMutedBrush}" />
                                                     <Run Text="{Binding InterfaceText}" />
-                                                    <Run Text=")" Foreground="#888888" />
+                                                    <Run Text=")" Foreground="{DynamicResource TextMutedBrush}" />
                                                 </TextBlock>
                                             </StackPanel>
                                             <StackPanel Grid.Column="3" VerticalAlignment="Center">
-                                                <TextBlock Text="Firmware" FontSize="9.5" Foreground="#8A8A8A" />
-                                                <TextBlock Text="{Binding Firmware}" FontSize="11" Foreground="#B8B8B8" />
+                                                <TextBlock Text="Firmware" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" />
+                                                <TextBlock Text="{Binding Firmware}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
                                             </StackPanel>
                                         </Grid>
                                     </Border>
@@ -273,22 +273,22 @@
                 <!-- Network + Audio + Monitors + System Row -->
                 <UniformGrid Columns="2" Margin="0,0,0,4">
                     <!-- Network & Audio -->
-                    <Border Background="#2B2B2B" BorderBrush="#3A3A3A" BorderThickness="1" CornerRadius="8" Padding="14,11" Margin="0,0,4,0">
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="14,11" Margin="0,0,4,0">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                 <Border Width="3" Height="15" CornerRadius="1.5" Background="#E08B3E" Margin="0,0,8,0" />
                                 <TextBlock Text="&#xE968;" FontFamily="{StaticResource WinIconFont}" FontSize="13"
                                            Foreground="#E08B3E" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                <TextBlock Text="Rede e Áudio" FontSize="13" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                                <TextBlock Text="Rede e Áudio" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
                             </StackPanel>
 
                             <ItemsControl x:Name="NetworkList" Margin="0,0,0,8">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Background="#222222" BorderBrush="#353535" BorderThickness="1" CornerRadius="4" Padding="8,5" Margin="0,0,0,4">
+                                        <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="4" Padding="8,5" Margin="0,0,0,4">
                                             <StackPanel>
-                                                <TextBlock Text="{Binding Name}" FontSize="11.5" FontWeight="SemiBold" Foreground="#F3F3F3" TextWrapping="Wrap" />
-                                                <TextBlock FontSize="10.5" Foreground="#9A9A9A">
+                                                <TextBlock Text="{Binding Name}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                                                <TextBlock FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}">
                                                     <Run Text="{Binding Status}" />
                                                     <Run Text=" · " />
                                                     <Run Text="{Binding SpeedText}" />
@@ -301,16 +301,16 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
 
-                            <TextBlock Text="Dispositivos de Áudio" FontSize="11" FontWeight="SemiBold" Foreground="#A6A6A6" Margin="0,2,0,4" />
+                            <TextBlock Text="Dispositivos de Áudio" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,4" />
                             <ItemsControl x:Name="AudioList">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <TextBlock FontSize="11.5" Foreground="#D8D8D8" Margin="0,1.5" TextWrapping="Wrap">
+                                        <TextBlock FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,1.5" TextWrapping="Wrap">
                                             <Run Text="• " Foreground="#60CDFF" />
                                             <Run Text="{Binding Name}" />
-                                            <Run Text=" (" Foreground="#888888" />
-                                            <Run Text="{Binding Manufacturer}" Foreground="#9A9A9A" />
-                                            <Run Text=")" Foreground="#888888" />
+                                            <Run Text=" (" Foreground="{DynamicResource TextMutedBrush}" />
+                                            <Run Text="{Binding Manufacturer}" Foreground="{DynamicResource TextMutedBrush}" />
+                                            <Run Text=")" Foreground="{DynamicResource TextMutedBrush}" />
                                         </TextBlock>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
@@ -319,26 +319,26 @@
                     </Border>
 
                     <!-- Monitors & Operating System -->
-                    <Border Background="#2B2B2B" BorderBrush="#3A3A3A" BorderThickness="1" CornerRadius="8" Padding="14,11" Margin="4,0,0,0">
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="14,11" Margin="4,0,0,0">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                 <Border Width="3" Height="15" CornerRadius="1.5" Background="#60CDFF" Margin="0,0,8,0" />
                                 <TextBlock Text="&#xE770;" FontFamily="{StaticResource WinIconFont}" FontSize="13"
                                            Foreground="#60CDFF" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                <TextBlock Text="Sistema e Monitores" FontSize="13" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                                <TextBlock Text="Sistema e Monitores" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
                             </StackPanel>
 
                             <ItemsControl x:Name="SystemRowsList" ItemTemplate="{StaticResource SpecRowTemplate}" Margin="0,0,0,10" />
 
-                            <TextBlock Text="Monitor(es) Conectado(s)" FontSize="11" FontWeight="SemiBold" Foreground="#A6A6A6" Margin="0,2,0,4" />
+                            <TextBlock Text="Monitor(es) Conectado(s)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,4" />
                             <ItemsControl x:Name="MonitorsList">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Background="#222222" BorderBrush="#353535" BorderThickness="1" CornerRadius="4" Padding="8,5" Margin="0,0,0,4">
-                                            <TextBlock FontSize="11.5" Foreground="#F3F3F3">
+                                        <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="4" Padding="8,5" Margin="0,0,0,4">
+                                            <TextBlock FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}">
                                                 <Run Text="{Binding Name}" FontWeight="SemiBold" />
-                                                <Run Text="  ·  Fabricante: " Foreground="#8A8A8A" />
-                                                <Run Text="{Binding Manufacturer}" Foreground="#C5C5C5" />
+                                                <Run Text="  ·  Fabricante: " Foreground="{DynamicResource TextMutedBrush}" />
+                                                <Run Text="{Binding Manufacturer}" Foreground="{DynamicResource TextSecondaryBrush}" />
                                             </TextBlock>
                                         </Border>
                                     </DataTemplate>

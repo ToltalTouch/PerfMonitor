@@ -10,7 +10,10 @@ public sealed class HardwareSnapshot
     public double? CpuTemperatureC { get; set; }
     public double? CpuMaxCoreTempC { get; set; }
     public double? CpuClockMhz { get; set; }
+    public double? CpuBusClockMhz { get; set; }
+    public double? CpuCoreVoltageV { get; set; }
     public double? CpuPowerWatts { get; set; }
+    public string? SuperIoName { get; set; }
     public int PhysicalCores { get; set; } = Math.Max(1, Environment.ProcessorCount / 2);
     public int LogicalProcessors { get; set; } = Environment.ProcessorCount;
 

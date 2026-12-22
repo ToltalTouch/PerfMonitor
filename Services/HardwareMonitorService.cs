@@ -406,11 +406,21 @@ public sealed class HardwareMonitorService : IDisposable
                                 cpuCoreTemps.Add(val);
                             }
                         }
-                        else if (sensor.SensorType == SensorType.Clock &&
-                                 sensor.Name.Contains("Core", StringComparison.OrdinalIgnoreCase) &&
-                                 val > 100)
+                        else if (sensor.SensorType == SensorType.Clock && val > 50)
                         {
-                            cpuClocks.Add(val);
+                            if (sensor.Name.Contains("Bus", StringComparison.OrdinalIgnoreCase))
+                                snapshot.CpuBusClockMhz = val;
+                            else if (sensor.Name.Contains("Core", StringComparison.OrdinalIgnoreCase) && val > 100)
+                                cpuClocks.Add(val);
+                        }
+                        else if (sensor.SensorType == SensorType.Voltage && val > 0.2 && val < 2.2)
+                        {
+                            if (sensor.Name.Contains("Core", StringComparison.OrdinalIgnoreCase) ||
+                                sensor.Name.Contains("VID", StringComparison.OrdinalIgnoreCase) ||
+                                !snapshot.CpuCoreVoltageV.HasValue)
+                            {
+                                snapshot.CpuCoreVoltageV = val;
+                            }
                         }
                         else if (sensor.SensorType == SensorType.Power &&
                                  sensor.Name.Contains("Package", StringComparison.OrdinalIgnoreCase) &&
@@ -580,6 +590,11 @@ public sealed class HardwareMonitorService : IDisposable
                     break;
 
                 case HardwareType.Motherboard:
+                    foreach (var sub in hardware.SubHardware)
+                    {
+                        if (!string.IsNullOrWhiteSpace(sub.Name))
+                            snapshot.SuperIoName ??= sub.Name;
+                    }
                     foreach (var sensor in EnumerateSensors(hardware))
                     {
                         if (sensor.SensorType == SensorType.Temperature &&
@@ -588,6 +603,16 @@ public sealed class HardwareMonitorService : IDisposable
                             sensor.Value.Value < 115)
                         {
                             snapshot.MotherboardTemperatureC ??= sensor.Value.Value;
+                        }
+                        else if (sensor.SensorType == SensorType.Voltage &&
+                                 !snapshot.CpuCoreVoltageV.HasValue &&
+                                 sensor.Value.HasValue &&
+                                 sensor.Value.Value > 0.4 &&
+                                 sensor.Value.Value < 1.8 &&
+                                 (sensor.Name.Contains("Vcore", StringComparison.OrdinalIgnoreCase) ||
+                                  sensor.Name.Contains("CPU", StringComparison.OrdinalIgnoreCase)))
+                        {
+                            snapshot.CpuCoreVoltageV = sensor.Value.Value;
                         }
                     }
                     break;
@@ -874,6 +899,111 @@ public sealed class HardwareMonitorService : IDisposable
             CollectHardwareFans(sub, rootName, output);
         }
     }
+
+    /// <summary>
+    /// Reads the complete live sensor tree across all LibreHardwareMonitor hardware nodes (HWMonitor mode).
+    /// </summary>
+    public List<RawSensorReading> ReadAllSensors()
+    {
+        var readings = new List<RawSensorReading>(128);
+        if (!_computerOpened)
+            return readings;
+
+        lock (_lhmLock)
+        {
+            foreach (var hardware in _computer.Hardware)
+            {
+                AppendHardwareSensors(hardware, hardware.Name, readings);
+            }
+        }
+
+        return readings;
+    }
+
+    private static void AppendHardwareSensors(IHardware hardware, string rootName, List<RawSensorReading> output)
+    {
+        var (hwCategory, accentHex) = ClassifySensorHardware(hardware.HardwareType, hardware.Name);
+        string hwDisplay = string.Equals(rootName, hardware.Name, StringComparison.OrdinalIgnoreCase)
+            ? hardware.Name
+            : $"{rootName}  ›  {hardware.Name}";
+
+        foreach (var sensor in hardware.Sensors)
+        {
+            if (!sensor.Value.HasValue || float.IsNaN(sensor.Value.Value) || float.IsInfinity(sensor.Value.Value))
+                continue;
+
+            var (groupLabel, typeKey, unit, fmt, scale) = DescribeSensorType(sensor.SensorType);
+            double val = sensor.Value.Value * scale;
+            double min = (sensor.Min.HasValue && !float.IsNaN(sensor.Min.Value)) ? sensor.Min.Value * scale : val;
+            double max = (sensor.Max.HasValue && !float.IsNaN(sensor.Max.Value)) ? sensor.Max.Value * scale : val;
+
+            output.Add(new RawSensorReading
+            {
+                SensorId = sensor.Identifier.ToString(),
+                HardwareName = hwDisplay,
+                HardwareCategory = hwCategory,
+                HardwareAccentHex = accentHex,
+                SensorGroup = groupLabel,
+                SensorTypeKey = typeKey,
+                SensorName = sensor.Name,
+                Value = val,
+                Min = min,
+                Max = max,
+                Unit = unit,
+                FormatSpec = fmt
+            });
+        }
+
+        foreach (var sub in hardware.SubHardware)
+        {
+            AppendHardwareSensors(sub, rootName, output);
+        }
+    }
+
+    private static (string Category, string AccentHex) ClassifySensorHardware(HardwareType type, string name)
+    {
+        switch (type)
+        {
+            case HardwareType.Cpu:
+                var cpuC = BrandHelper.GetCpuColor(BrandHelper.DetectCpuBrand(name));
+                return ("CPU", $"#{cpuC.R:X2}{cpuC.G:X2}{cpuC.B:X2}");
+            case HardwareType.GpuNvidia:
+            case HardwareType.GpuAmd:
+            case HardwareType.GpuIntel:
+                var gpuC = BrandHelper.GetGpuColor(BrandHelper.DetectGpuBrand(name));
+                return ("GPU", $"#{gpuC.R:X2}{gpuC.G:X2}{gpuC.B:X2}");
+            case HardwareType.Memory:
+                return ("Memória", "#B469F5");
+            case HardwareType.Storage:
+                return ("Armazenamento", "#6CCB5F");
+            case HardwareType.Network:
+                return ("Rede", "#E08B3E");
+            case HardwareType.Motherboard:
+            case HardwareType.SuperIO:
+                return ("Placa-mãe", "#60CDFF");
+            default:
+                return ("Controlador", "#94A3B8");
+        }
+    }
+
+    private static (string GroupLabel, string TypeKey, string Unit, string FormatSpec, double Scale) DescribeSensorType(SensorType type) => type switch
+    {
+        SensorType.Voltage => ("Voltagens", "Voltage", "V", "F3", 1.0),
+        SensorType.Temperature => ("Temperaturas", "Temperature", "°C", "F1", 1.0),
+        SensorType.Clock => ("Clocks", "Clock", "MHz", "F0", 1.0),
+        SensorType.Load => ("Uso / Carga", "Load", "%", "F1", 1.0),
+        SensorType.Fan => ("Ventoinhas (RPM)", "Fan", "RPM", "N0", 1.0),
+        SensorType.Control => ("Controle PWM", "Control", "%", "F0", 1.0),
+        SensorType.Power => ("Energia (Potência)", "Power", "W", "F1", 1.0),
+        SensorType.Current => ("Corrente", "Current", "A", "F2", 1.0),
+        SensorType.Data => ("Dados (GB)", "Data", "GB", "F2", 1.0),
+        SensorType.SmallData => ("Memória (MB)", "Data", "MB", "F0", 1.0),
+        SensorType.Throughput => ("Throughput", "Throughput", "KB/s", "F1", 1.0 / 1024.0),
+        SensorType.Factor => ("Multiplicador / Fator", "Other", "×", "F2", 1.0),
+        SensorType.Frequency => ("Frequência", "Clock", "Hz", "F0", 1.0),
+        SensorType.Level => ("Nível", "Load", "%", "F1", 1.0),
+        _ => (type.ToString(), "Other", string.Empty, "F1", 1.0)
+    };
 
     public Dictionary<string, (double? Rpm, double? Percent)> ReadFanTelemetry()
     {

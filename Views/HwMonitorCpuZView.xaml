@@ -1,0 +1,550 @@
+<UserControl x:Class="PerfMonitor.Views.HwMonitorCpuZView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:PerfMonitor.Controls"
+             FontFamily="{StaticResource WinFont}"
+             Foreground="{DynamicResource TextPrimaryBrush}"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True">
+
+    <UserControl.Resources>
+        <!-- Reusable Label/Value Field Box (CPU-Z style) -->
+        <Style x:Key="CpuZFieldBox" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource SubCardBgBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="9,5" />
+            <Setter Property="Margin" Value="0,0,6,6" />
+        </Style>
+
+        <!-- Hardware Top-Level Collapsible Group Style -->
+        <Style x:Key="HardwareGroupStyle" TargetType="GroupItem">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="GroupItem">
+                        <Expander IsExpanded="True" Margin="0,0,0,6" Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1">
+                            <Expander.Header>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="2,3">
+                                    <TextBlock Text="&#xE950;" FontFamily="{StaticResource WinIconFont}" FontSize="12"
+                                               Foreground="#60CDFF" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding ItemCount, StringFormat=' ({0} sensores)'}"
+                                               FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                                </StackPanel>
+                            </Expander.Header>
+                            <ItemsPresenter Margin="0,2,0,0" />
+                        </Expander>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Sensor Type Sub-Group Style -->
+        <Style x:Key="SensorSubGroupStyle" TargetType="GroupItem">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="GroupItem">
+                        <StackPanel>
+                            <Border Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,1" Padding="18,4">
+                                <TextBlock Text="{Binding Name}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </Border>
+                            <ItemsPresenter />
+                        </StackPanel>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ROW 0: Sub-Mode Switcher (HWMonitor vs CPU-Z) -->
+        <Border Grid.Row="0"
+                Background="{DynamicResource CardBgBrush}"
+                BorderBrush="{DynamicResource BorderMainBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="12,8"
+                Margin="0,0,0,8">
+            <DockPanel LastChildFill="False">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <RadioButton x:Name="TabHwMonitorBtn"
+                                 GroupName="ToolSubTab"
+                                 IsChecked="True"
+                                 Style="{StaticResource FilterPillStyle}"
+                                 Padding="14,6"
+                                 Checked="SubTab_Checked"
+                                 Tag="HwMonitor">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE9D2;" FontFamily="{StaticResource WinIconFont}" FontSize="13"
+                                       Foreground="#60CDFF" VerticalAlignment="Center" Margin="0,0,7,0" />
+                            <TextBlock Text="HWMonitor (Sensores)" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="TabCpuZBtn"
+                                 GroupName="ToolSubTab"
+                                 Style="{StaticResource FilterPillStyle}"
+                                 Padding="14,6"
+                                 Checked="SubTab_Checked"
+                                 Tag="CpuZ">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE950;" FontFamily="{StaticResource WinIconFont}" FontSize="13"
+                                       Foreground="#B469F5" VerticalAlignment="Center" Margin="0,0,7,0" />
+                            <TextBlock Text="CPU-Z (Especificações &amp; SPD)" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
+
+                <WrapPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="ResetMinMaxBtn"
+                            Style="{StaticResource ModernButtonStyle}"
+                            Margin="0,2,6,2"
+                            ToolTip="Zerar os valores Mínimo e Máximo registrados nesta sessão"
+                            Click="ResetMinMaxBtn_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE777;" FontFamily="{StaticResource WinIconFont}" FontSize="11.5"
+                                       VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBlock Text="Zerar Mín/Máx" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="CopyDataBtn"
+                            Style="{StaticResource ModernButtonStyle}"
+                            Margin="0,2,0,2"
+                            ToolTip="Copiar relatório completo da aba atual"
+                            Click="CopyDataBtn_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8C8;" FontFamily="{StaticResource WinIconFont}" FontSize="11.5"
+                                       VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBlock Text="Copiar Relatório" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ROW 1A: HWMONITOR PANEL (All Live Sensors with Value / Min / Max) -->
+        <Border Grid.Row="1"
+                x:Name="HwMonitorPanel"
+                Background="{DynamicResource CardBgBrush}"
+                BorderBrush="{DynamicResource BorderMainBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="12,8">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Sensor Filters & Search -->
+                <DockPanel Margin="0,0,0,8" LastChildFill="False">
+                    <WrapPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,10,2">
+                        <RadioButton Content="Todos" GroupName="SensorTypeFilter" IsChecked="True" Style="{StaticResource FilterPillStyle}" Tag="All" Checked="SensorFilter_Checked" />
+                        <RadioButton Content="Temperaturas" GroupName="SensorTypeFilter" Style="{StaticResource FilterPillStyle}" Tag="Temperature" Checked="SensorFilter_Checked" />
+                        <RadioButton Content="Voltagens" GroupName="SensorTypeFilter" Style="{StaticResource FilterPillStyle}" Tag="Voltage" Checked="SensorFilter_Checked" />
+                        <RadioButton Content="Clocks" GroupName="SensorTypeFilter" Style="{StaticResource FilterPillStyle}" Tag="Clock" Checked="SensorFilter_Checked" />
+                        <RadioButton Content="Energia (W)" GroupName="SensorTypeFilter" Style="{StaticResource FilterPillStyle}" Tag="Power" Checked="SensorFilter_Checked" />
+                        <RadioButton Content="Ventoinhas" GroupName="SensorTypeFilter" Style="{StaticResource FilterPillStyle}" Tag="Fan" Checked="SensorFilter_Checked" />
+                        <RadioButton Content="Uso (%)" GroupName="SensorTypeFilter" Style="{StaticResource FilterPillStyle}" Tag="Load" Checked="SensorFilter_Checked" />
+                    </WrapPanel>
+
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="8,3" Margin="0,0,8,0">
+                            <TextBlock x:Name="SensorCountText" Text="0 sensores" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </Border>
+
+                        <Grid Width="200">
+                            <TextBox x:Name="SensorSearchBox"
+                                     Style="{StaticResource DarkTextBoxStyle}"
+                                     Height="27"
+                                     Padding="24,4,8,4"
+                                     TextChanged="SensorSearchBox_TextChanged" />
+                            <TextBlock Text="&#xE721;" FontFamily="{StaticResource WinIconFont}" Foreground="{DynamicResource TextMutedBrush}"
+                                       FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False" />
+                            <TextBlock x:Name="SensorSearchPlaceholder" Text="Pesquisar sensor..."
+                                       Foreground="{DynamicResource TextMutedBrush}" FontSize="11.5" Margin="26,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" />
+                        </Grid>
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- Grouped HWMonitor DataGrid -->
+                <DataGrid Grid.Row="1"
+                          x:Name="SensorsGrid"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
+                          CanUserResizeRows="False"
+                          SelectionMode="Single"
+                          SelectionUnit="FullRow"
+                          AlternationCount="2"
+                          RowHeight="27"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal"
+                          HorizontalGridLinesBrush="{DynamicResource GridLineBrush}"
+                          Background="{DynamicResource RecessedBgBrush}"
+                          BorderBrush="{DynamicResource BorderMainBrush}"
+                          BorderThickness="1"
+                          RowBackground="{DynamicResource RecessedBgBrush}">
+                    <DataGrid.GroupStyle>
+                        <GroupStyle ContainerStyle="{StaticResource HardwareGroupStyle}" />
+                        <GroupStyle ContainerStyle="{StaticResource SensorSubGroupStyle}" />
+                    </DataGrid.GroupStyle>
+
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Sensor" Binding="{Binding SensorName}" Width="2.8*">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Margin" Value="14,0,0,0" />
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Valor Atual" Binding="{Binding CurrentText}" Width="135">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{Binding ValueColorHex}" />
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                    <Setter Property="HorizontalAlignment" Value="Right" />
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Mínimo" Binding="{Binding MinText}" Width="130">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                    <Setter Property="HorizontalAlignment" Value="Right" />
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Máximo" Binding="{Binding MaxText}" Width="130">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                    <Setter Property="HorizontalAlignment" Value="Right" />
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+
+        <!-- ROW 1B: CPU-Z TECHNICAL PANEL -->
+        <ScrollViewer Grid.Row="1"
+                      x:Name="CpuZPanel"
+                      Visibility="Collapsed"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      Padding="0,0,2,0">
+            <StackPanel>
+
+                <!-- CPU-Z BLOCK 1: PROCESSOR & LIVE CLOCKS & CACHES -->
+                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,0,10">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,10">
+                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border x:Name="CpuZAccentBar" Width="3.5" Height="18" CornerRadius="1.5" Background="#4CC2FF" Margin="0,0,8,0" />
+                                <TextBlock Text="CPU — Identificação, Instruções e Relógios" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <controls:BrandLogoControl DockPanel.Dock="Right" x:Name="CpuZBrandLogo" Width="34" Height="34" VerticalAlignment="Center" />
+                        </DockPanel>
+
+                        <!-- Identification Grid -->
+                        <UniformGrid Columns="3">
+                            <Border Style="{StaticResource CpuZFieldBox}">
+                                <StackPanel>
+                                    <TextBlock Text="Nome" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock x:Name="CzCpuName" Text="—" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CpuZFieldBox}">
+                                <StackPanel>
+                                    <TextBlock Text="Codinome / Arquitetura" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock x:Name="CzCpuCodeName" Text="—" FontSize="12.5" FontWeight="SemiBold" Foreground="#60CDFF" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CpuZFieldBox}">
+                                <StackPanel>
+                                    <TextBlock Text="Soquete / Package" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock x:Name="CzCpuSocket" Text="—" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <Border Style="{StaticResource CpuZFieldBox}">
+                            <StackPanel>
+                                <TextBlock Text="Especificação" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBlock x:Name="CzCpuSpec" Text="—" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </StackPanel>
+                        </Border>
+
+                        <UniformGrid Columns="4">
+                            <Border Style="{StaticResource CpuZFieldBox}">
+                                <StackPanel>
+                                    <TextBlock Text="Família" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock x:Name="CzFamily" Text="—" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CpuZFieldBox}">
+                                <StackPanel>
+                                    <TextBlock Text="Modelo" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock x:Name="CzModel" Text="—" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CpuZFieldBox}">
+                                <StackPanel>
+                                    <TextBlock Text="Stepping" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock x:Name="CzStepping" Text="—" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CpuZFieldBox}">
+                                <StackPanel>
+                                    <TextBlock Text="Núcleos / Threads" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock x:Name="CzCoresThreads" Text="—" FontSize="12" FontWeight="SemiBold" Foreground="#60CDFF" />
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <Border Style="{StaticResource CpuZFieldBox}">
+                            <StackPanel>
+                                <TextBlock Text="Instruções Suportadas (SIMD / ISA)" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBlock x:Name="CzInstructions" Text="—" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Live Clocks & Caches Side-by-Side -->
+                        <Grid Margin="0,4,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.2*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Live Clocks & Voltage -->
+                            <Border Grid.Column="0" Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="11,9">
+                                <StackPanel>
+                                    <TextBlock Text="Relógios e Tensão (Tempo Real)" FontSize="11.5" FontWeight="SemiBold" Foreground="#60CDFF" Margin="0,0,0,8" />
+                                    <UniformGrid Columns="2">
+                                        <StackPanel Margin="0,0,8,6">
+                                            <TextBlock Text="Core Speed" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                            <TextBlock x:Name="CzLiveCoreClock" Text="— MHz" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,0,6">
+                                            <TextBlock Text="Core Voltage (Vcore)" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                            <TextBlock x:Name="CzLiveVcore" Text="— V" FontSize="15" FontWeight="SemiBold" Foreground="#60CDFF" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,8,0">
+                                            <TextBlock Text="Multiplicador / Bus" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                            <TextBlock x:Name="CzLiveMultiplier" Text="× —  @ 100 MHz" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock Text="Potência / Temp. CPU" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                            <TextBlock x:Name="CzLivePowerTemp" Text="— W · — °C" FontSize="12.5" FontWeight="SemiBold" Foreground="#FBBF24" />
+                                        </StackPanel>
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Cache Hierarchy -->
+                            <Border Grid.Column="2" Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="11,9">
+                                <StackPanel>
+                                    <TextBlock Text="Hierarquia de Cache" FontSize="11.5" FontWeight="SemiBold" Foreground="#60CDFF" Margin="0,0,0,6" />
+                                    <ItemsControl x:Name="CzCachesList">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,3">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="72" />
+                                                        <ColumnDefinition Width="68" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{Binding Level}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding SizeText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
+                                                    <TextBlock Grid.Column="2" Text="{Binding Description}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- CPU-Z BLOCK 2: MAINBOARD + MEMORY & SPD -->
+                <UniformGrid Columns="2" Margin="0,0,0,10">
+                    <!-- Mainboard & BIOS -->
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,5,0">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <Border Width="3.5" Height="16" CornerRadius="1.5" Background="#60CDFF" Margin="0,0,8,0" />
+                                <TextBlock Text="Mainboard (Placa-mãe &amp; BIOS)" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
+                            </StackPanel>
+
+                            <UniformGrid Columns="2">
+                                <Border Style="{StaticResource CpuZFieldBox}">
+                                    <StackPanel>
+                                        <TextBlock Text="Fabricante" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                        <TextBlock x:Name="CzBoardMfg" Text="—" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource CpuZFieldBox}">
+                                    <StackPanel>
+                                        <TextBlock Text="Modelo" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                        <TextBlock x:Name="CzBoardModel" Text="—" FontSize="12" FontWeight="SemiBold" Foreground="#60CDFF" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource CpuZFieldBox}">
+                                    <StackPanel>
+                                        <TextBlock Text="Chip Super I/O (Sensores)" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                        <TextBlock x:Name="CzSuperIo" Text="—" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource CpuZFieldBox}">
+                                    <StackPanel>
+                                        <TextBlock Text="Revisão" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                        <TextBlock x:Name="CzBoardRev" Text="—" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource CpuZFieldBox}">
+                                    <StackPanel>
+                                        <TextBlock Text="BIOS Marca / Versão" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                        <TextBlock x:Name="CzBiosVersion" Text="—" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource CpuZFieldBox}">
+                                    <StackPanel>
+                                        <TextBlock Text="Data da BIOS" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                        <TextBlock x:Name="CzBiosDate" Text="—" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Memory General & SPD Slot Selector -->
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="5,0,0,0">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <Border Width="3.5" Height="16" CornerRadius="1.5" Background="#B469F5" Margin="0,0,8,0" />
+                                <TextBlock Text="Memory &amp; SPD" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
+                            </StackPanel>
+
+                            <UniformGrid Columns="3">
+                                <Border Style="{StaticResource CpuZFieldBox}">
+                                    <StackPanel>
+                                        <TextBlock Text="Tipo / Tamanho" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                        <TextBlock x:Name="CzMemTypeSize" Text="—" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource RamAccentTextBrush}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource CpuZFieldBox}">
+                                    <StackPanel>
+                                        <TextBlock Text="Canais" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                        <TextBlock x:Name="CzMemChannels" Text="—" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource CpuZFieldBox}">
+                                    <StackPanel>
+                                        <TextBlock Text="DRAM Freq / Efetiva" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                        <TextBlock x:Name="CzMemFreq" Text="—" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+
+                            <!-- SPD Slot Picker -->
+                            <DockPanel Margin="0,4,0,6">
+                                <TextBlock Text="Inspecionar Slot SPD:" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <ComboBox x:Name="SpdSlotCombo" Height="26" SelectionChanged="SpdSlotCombo_SelectionChanged" />
+                            </DockPanel>
+
+                            <UniformGrid Columns="2">
+                                <Border Style="{StaticResource CpuZFieldBox}">
+                                    <StackPanel>
+                                        <TextBlock Text="Fabricante / Part Number" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                        <TextBlock x:Name="CzSpdMfgPart" Text="—" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource CpuZFieldBox}">
+                                    <StackPanel>
+                                        <TextBlock Text="Largura de Banda Máx" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                        <TextBlock x:Name="CzSpdBandwidth" Text="—" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource RamAccentTextBrush}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource CpuZFieldBox}">
+                                    <StackPanel>
+                                        <TextBlock Text="Tamanho / Formato" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                        <TextBlock x:Name="CzSpdSizeForm" Text="—" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource CpuZFieldBox}">
+                                    <StackPanel>
+                                        <TextBlock Text="Tensão / Largura" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                        <TextBlock x:Name="CzSpdVoltWidth" Text="—" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <!-- CPU-Z BLOCK 3: GRAPHICS (GPU) -->
+                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,0,4">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border x:Name="CzGpuAccentBar" Width="3.5" Height="16" CornerRadius="1.5" Background="#00B7C3" Margin="0,0,8,0" />
+                                <TextBlock Text="Graphics (GPU)" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <ComboBox x:Name="CzGpuCombo" Width="260" Height="26" Margin="0,0,10,0" SelectionChanged="CzGpuCombo_SelectionChanged" />
+                                <controls:BrandLogoControl x:Name="CzGpuBrandLogo" Width="30" Height="30" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <UniformGrid Columns="4">
+                            <Border Style="{StaticResource CpuZFieldBox}">
+                                <StackPanel>
+                                    <TextBlock Text="Modelo da GPU" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock x:Name="CzGpuModel" Text="—" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CpuZFieldBox}">
+                                <StackPanel>
+                                    <TextBlock Text="VRAM / Driver" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock x:Name="CzGpuVramDriver" Text="—" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CpuZFieldBox}">
+                                <StackPanel>
+                                    <TextBlock Text="Clocks ao Vivo (Core / Mem)" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock x:Name="CzGpuLiveClocks" Text="— MHz / — MHz" FontSize="12" FontWeight="SemiBold" Foreground="#60CDFF" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CpuZFieldBox}">
+                                <StackPanel>
+                                    <TextBlock Text="Temp (Core / HS) · Energia" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock x:Name="CzGpuLiveThermals" Text="—" FontSize="12" FontWeight="SemiBold" Foreground="#F59E0B" />
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

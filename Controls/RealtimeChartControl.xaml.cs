@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using PerfMonitor.Helpers;
 
 namespace PerfMonitor.Controls;
 
@@ -68,6 +69,14 @@ public partial class RealtimeChartControl : UserControl
         _surface = new ChartSurface(MaxPoints);
         ChartHost.Children.Add(_surface);
         ApplyAppearance();
+
+        ThemeManager.ThemeChanged += OnThemeChanged;
+        Unloaded += (_, _) => ThemeManager.ThemeChanged -= OnThemeChanged;
+    }
+
+    private void OnThemeChanged(object? sender, bool isDark)
+    {
+        _surface.SetTheme(isDark);
     }
 
     private static void OnAppearanceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -97,9 +106,14 @@ public partial class RealtimeChartControl : UserControl
     /// </summary>
     private sealed class ChartSurface : FrameworkElement
     {
-        private static readonly SolidColorBrush BgBrush = CreateFrozenBrush(Color.FromRgb(27, 27, 27));
-        private static readonly SolidColorBrush LabelBrush = CreateFrozenBrush(Color.FromRgb(136, 136, 136));
+        private static readonly SolidColorBrush DarkBgBrush = CreateFrozenBrush(Color.FromRgb(27, 27, 27));
+        private static readonly SolidColorBrush LightBgBrush = CreateFrozenBrush(Color.FromRgb(250, 250, 250));
+        private static readonly SolidColorBrush DarkLabelBrush = CreateFrozenBrush(Color.FromRgb(136, 136, 136));
+        private static readonly SolidColorBrush LightLabelBrush = CreateFrozenBrush(Color.FromRgb(102, 102, 102));
         private static readonly Typeface LabelTypeface = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+
+        private SolidColorBrush _bgBrush = ThemeManager.IsDarkActive ? DarkBgBrush : LightBgBrush;
+        private SolidColorBrush _labelBrush = ThemeManager.IsDarkActive ? DarkLabelBrush : LightLabelBrush;
 
         private readonly int _maxPoints;
         private readonly double[] _usageBuffer;
@@ -121,6 +135,13 @@ public partial class RealtimeChartControl : UserControl
             IsHitTestVisible = false;
             SnapsToDevicePixels = true;
             UseLayoutRounding = true;
+        }
+
+        public void SetTheme(bool isDark)
+        {
+            _bgBrush = isDark ? DarkBgBrush : LightBgBrush;
+            _labelBrush = isDark ? DarkLabelBrush : LightLabelBrush;
+            InvalidateVisual();
         }
 
         public void Configure(Color accent, Color secondary, bool autoScale, string unitSuffix)
@@ -155,7 +176,7 @@ public partial class RealtimeChartControl : UserControl
             if (w <= 2 || h <= 2) return;
 
             // 1. Solid opaque background painted atomically first (eliminates any flash/flicker)
-            dc.DrawRectangle(BgBrush, null, new Rect(0, 0, w, h));
+            dc.DrawRectangle(_bgBrush, null, new Rect(0, 0, w, h));
 
             // 2. Horizontal + vertical Task Manager grid lines
             for (int i = 1; i <= 3; i++)
@@ -302,7 +323,7 @@ public partial class RealtimeChartControl : UserControl
                 FlowDirection.LeftToRight,
                 LabelTypeface,
                 9.5,
-                LabelBrush,
+                _labelBrush,
                 dpi);
             dc.DrawText(formatted, new Point(Math.Max(2, w - formatted.Width - 4), 2));
         }
