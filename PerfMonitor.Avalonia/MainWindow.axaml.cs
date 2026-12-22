@@ -236,7 +236,6 @@ public partial class MainWindow : Window
     private void UpdateUi(CrossHardwareSnapshot s, List<CrossProcessInfo> procs,
         List<(string Id, string Hardware, string Group, string Name, double Value, string Unit, string Format)> rawSensors)
     {
-        PageHeaderSubtitle.Text = $"Atualizado às {s.Timestamp:HH:mm:ss} • {RuntimeInformation.OSDescription}";
 
         // Brand colors for CPU & GPU
         var cpuColor = CrossHardwareSnapshot.DetectCpuBrand(s.CpuName) == CrossBrand.Amd ? Color.Parse("#EF4444") : Color.Parse("#00A2FF");

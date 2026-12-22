@@ -15,7 +15,7 @@
             <Border Background="{DynamicResource CardBgBrush}"
                     BorderBrush="{DynamicResource BorderMainBrush}"
                     BorderThickness="1"
-                    CornerRadius="8"
+                    CornerRadius="4"
                     Padding="16,14"
                     Margin="0,0,0,10">
                 <StackPanel>
@@ -28,9 +28,9 @@
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock Text="&#xE718;" FontFamily="{StaticResource WinIconFont}" FontSize="15"
                                            Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                <TextBlock Text="Janela Suspensa (Sempre no Topo)" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
+                                <TextBlock Text="Janela Suspensa" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
                             </StackPanel>
-                            <TextBlock Text="Sobrepõe qualquer janela mostrando em tempo real apenas os componentes marcados abaixo"
+                            <TextBlock Text="Sobrepõe qualquer janela com os itens marcados"
                                        FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3,0,0" TextWrapping="Wrap" />
                         </StackPanel>
 
@@ -50,9 +50,9 @@
                         </Button>
                     </Grid>
 
-                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,10">
+                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="3" Padding="14,10" Margin="0,0,0,10">
                         <StackPanel>
-                            <TextBlock Text="Componentes exibidos na janela suspensa" FontSize="12" FontWeight="SemiBold"
+                            <TextBlock Text="Componentes exibidos" FontSize="12" FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8" />
                             <WrapPanel Orientation="Horizontal">
                                 <CheckBox Content="CPU" IsChecked="{Binding ShowCpu}" Style="{StaticResource ModernCheckBoxStyle}" Margin="0,4,20,4" />
@@ -64,18 +64,18 @@
                         </StackPanel>
                     </Border>
 
-                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10">
+                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="3" Padding="14,10">
                         <StackPanel>
-                            <TextBlock Text="Aparência e comportamento da janela suspensa" FontSize="12" FontWeight="SemiBold"
+                            <TextBlock Text="Opções" FontSize="12" FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8" />
 
                             <WrapPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <CheckBox Content="Exibir Temperaturas (°C)" IsChecked="{Binding ShowTemperatures}"
+                                <CheckBox Content="Temperaturas (°C)" IsChecked="{Binding ShowTemperatures}"
                                           Style="{StaticResource ModernCheckBoxStyle}" Margin="0,4,20,4" />
-                                <CheckBox Content="Layout Horizontal" IsChecked="{Binding HorizontalLayout}"
+                                <CheckBox Content="Layout horizontal" IsChecked="{Binding HorizontalLayout}"
                                           Style="{StaticResource ModernCheckBoxStyle}" Margin="0,4,20,4" />
-                                <CheckBox Content="Atravessar Cliques (Travado)"
-                                          ToolTip="Permite clicar através da janela suspensa sobre jogos, vídeos e outros programas"
+                                <CheckBox Content="Atravessar cliques"
+                                          ToolTip="Permite clicar através da janela suspensa sobre jogos e outros apps"
                                           IsChecked="{Binding ClickThrough}"
                                           Style="{StaticResource ModernCheckBoxStyle}" Margin="0,4,20,4" />
                             </WrapPanel>
@@ -104,7 +104,7 @@
             <Border Background="{DynamicResource CardBgBrush}"
                     BorderBrush="{DynamicResource BorderMainBrush}"
                     BorderThickness="1"
-                    CornerRadius="8"
+                    CornerRadius="4"
                     Padding="16,14"
                     Margin="0,0,0,10">
                 <StackPanel>
@@ -115,7 +115,7 @@
                     </StackPanel>
 
                     <!-- Refresh Rate Row -->
-                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,8">
+                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="3" Padding="14,10" Margin="0,0,0,8">
                         <DockPanel>
                             <ComboBox DockPanel.Dock="Right"
                                       x:Name="ThemeModeCombo"
@@ -130,15 +130,15 @@
                             </ComboBox>
 
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="Tema da interface (Escuro / Claro)" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <TextBlock Text="Tema" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
                                 <TextBlock x:Name="ThemeModeSubtitle"
-                                           Text="Por padrão acompanha automaticamente o tema configurado no Windows"
+                                           Text="Acompanha o tema do Windows por padrão"
                                            FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0" />
                             </StackPanel>
                         </DockPanel>
                     </Border>
 
-                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,8">
+                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="3" Padding="14,10" Margin="0,0,0,8">
                         <DockPanel>
                             <ComboBox DockPanel.Dock="Right"
                                       x:Name="RefreshRateCombo"
@@ -154,33 +154,33 @@
                             </ComboBox>
 
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="Taxa de atualização dos sensores e processos" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                <TextBlock Text="Intervalos menores deixam os gráficos mais rápidos; intervalos maiores consomem menos CPU"
+                                <TextBlock Text="Taxa de atualização" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <TextBlock Text="Intervalo de leitura dos sensores e processos"
                                            FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0" />
                             </StackPanel>
                         </DockPanel>
                     </Border>
 
                     <!-- Zoom Row -->
-                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,8">
+                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="3" Padding="14,10" Margin="0,0,0,8">
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                 <Button Content="−" Width="28" Height="26" Padding="0" Style="{StaticResource ModernButtonStyle}" Click="ZoomOutBtn_Click" />
                                 <Button x:Name="ZoomValueBtn" Content="100%" MinWidth="58" Height="26" Padding="8,0" Margin="5,0"
-                                        Style="{StaticResource ModernButtonStyle}" ToolTip="Clique para restaurar 100%" Click="ZoomResetBtn_Click" />
+                                        Style="{StaticResource ModernButtonStyle}" ToolTip="Restaurar 100%" Click="ZoomResetBtn_Click" />
                                 <Button Content="+" Width="28" Height="26" Padding="0" Style="{StaticResource ModernButtonStyle}" Click="ZoomInBtn_Click" />
                             </StackPanel>
 
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="Zoom da interface" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                <TextBlock Text="Atalhos: Ctrl + Roda do Mouse, Ctrl + '+' / '-' e Ctrl + 0 (salvo automaticamente)"
+                                <TextBlock Text="Ctrl + Scroll, Ctrl + / - ou Ctrl + 0"
                                            FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0" />
                             </StackPanel>
                         </DockPanel>
                     </Border>
 
                     <!-- System Tray Row -->
-                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10">
+                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="3" Padding="14,10">
                         <StackPanel>
                             <Grid Margin="0,0,0,8">
                                 <Grid.ColumnDefinitions>
@@ -188,8 +188,8 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,14,0">
-                                    <TextBlock Text="Bandeja do sistema (ícone próximo ao relógio)" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                    <TextBlock Text="Mantém o monitoramento, curvas de fans e a janela suspensa ativos em segundo plano sem ocupar a barra de tarefas"
+                                    <TextBlock Text="Bandeja do sistema" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Mantém o app ativo ao lado do relógio"
                                                FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
                                 </StackPanel>
                                 <Button Grid.Column="1"
@@ -200,16 +200,16 @@
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xE921;" FontFamily="{StaticResource WinIconFont}" FontSize="11"
                                                    VerticalAlignment="Center" Margin="0,0,6,0" />
-                                        <TextBlock Text="Esconder na Bandeja" VerticalAlignment="Center" />
+                                        <TextBlock Text="Esconder agora" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Button>
                             </Grid>
 
-                            <CheckBox Content="Esconder na bandeja do sistema ao minimizar a janela"
+                            <CheckBox Content="Esconder na bandeja ao minimizar"
                                       IsChecked="{Binding HideToTrayOnMinimize}"
                                       Style="{StaticResource ModernCheckBoxStyle}"
                                       Margin="0,2,0,6" />
-                            <CheckBox Content="Esconder na bandeja ao clicar em Fechar (X) — use o menu da bandeja para sair"
+                            <CheckBox Content="Esconder na bandeja ao fechar (X)"
                                       IsChecked="{Binding HideToTrayOnClose}"
                                       Style="{StaticResource ModernCheckBoxStyle}"
                                       Margin="0,2" />
@@ -222,48 +222,58 @@
             <Border Background="{DynamicResource CardBgBrush}"
                     BorderBrush="{DynamicResource BorderMainBrush}"
                     BorderThickness="1"
-                    CornerRadius="8"
+                    CornerRadius="4"
                     Padding="16,14">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                         <TextBlock Text="&#xE83D;" FontFamily="{StaticResource WinIconFont}" FontSize="15"
                                    Foreground="{DynamicResource SuccessIconBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                        <TextBlock Text="Sensores, Privilégios e Fans" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
+                        <TextBlock Text="Administrador e Fans" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
                     </StackPanel>
 
-                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,8">
-                        <DockPanel>
-                            <Button DockPanel.Dock="Right"
-                                    x:Name="SettingsAdminBtn"
-                                    Style="{StaticResource ModernButtonStyle}"
-                                    Background="{DynamicResource WarningBtnBgBrush}"
-                                    BorderBrush="{DynamicResource WarningBtnBorderBrush}"
-                                    Foreground="{DynamicResource WarningBtnFgBrush}"
-                                    VerticalAlignment="Center"
-                                    Click="RequestAdminBtn_Click">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE83D;" FontFamily="{StaticResource WinIconFont}" FontSize="12"
-                                               VerticalAlignment="Center" Margin="0,0,6,0" />
-                                    <TextBlock Text="Reiniciar como Admin" VerticalAlignment="Center" />
+                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="3" Padding="14,10" Margin="0,0,0,8">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock x:Name="AdminStatusTitle" Text="Modo de execução" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock x:Name="AdminStatusSubtitle"
+                                               Text="Libera todos os sensores e portas de fans"
+                                               FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
                                 </StackPanel>
-                            </Button>
+                                <Button Grid.Column="1"
+                                        x:Name="SettingsAdminBtn"
+                                        Style="{StaticResource ModernButtonStyle}"
+                                        Background="{DynamicResource WarningBtnBgBrush}"
+                                        BorderBrush="{DynamicResource WarningBtnBorderBrush}"
+                                        Foreground="{DynamicResource WarningBtnFgBrush}"
+                                        VerticalAlignment="Center"
+                                        Click="RequestAdminBtn_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE83D;" FontFamily="{StaticResource WinIconFont}" FontSize="12"
+                                                   VerticalAlignment="Center" Margin="0,0,6,0" />
+                                        <TextBlock Text="Abrir como Admin" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
 
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock x:Name="AdminStatusTitle" Text="Modo de execução" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                <TextBlock x:Name="AdminStatusSubtitle"
-                                           Text="Privilégios de Administrador liberam sensores da CPU, placa-mãe, SSD e portas de fans"
-                                           FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
-                            </StackPanel>
-                        </DockPanel>
+                            <CheckBox Content="Abrir sempre como Administrador ao iniciar o programa"
+                                      IsChecked="{Binding RunAsAdminOnStartup}"
+                                      Style="{StaticResource ModernCheckBoxStyle}"
+                                      Margin="0,2" />
+                        </StackPanel>
                     </Border>
 
-                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10">
+                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="3" Padding="14,10">
                         <StackPanel>
-                            <CheckBox Content="Restaurar todas as fans para Automático (BIOS/Driver) ao fechar o programa"
+                            <CheckBox Content="Restaurar fans para Automático ao fechar"
                                       IsChecked="{Binding RestoreFansOnExit}"
                                       Style="{StaticResource ModernCheckBoxStyle}"
                                       Margin="0,2,0,6" />
-                            <CheckBox Content="Aplicar automaticamente os perfis salvos de fans ao iniciar o programa"
+                            <CheckBox Content="Aplicar perfis salvos de fans ao iniciar"
                                       IsChecked="{Binding ApplySavedFanProfilesOnStartup}"
                                       Style="{StaticResource ModernCheckBoxStyle}"
                                       Margin="0,2" />

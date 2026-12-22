@@ -20,7 +20,7 @@
                 Background="{DynamicResource CardBgBrush}"
                 BorderBrush="{DynamicResource BorderMainBrush}"
                 BorderThickness="1"
-                CornerRadius="8"
+                CornerRadius="4"
                 Padding="12,10"
                 Margin="0,0,0,8">
             <DockPanel LastChildFill="False">
@@ -29,12 +29,12 @@
                         <TextBlock Text="&#xE896;" FontFamily="{StaticResource WinIconFont}" FontSize="15"
                                    Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
                         <TextBlock Text="Drivers e Atualizações" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
-                        <Border Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="8,2" Margin="10,0,0,0">
+                        <Border Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="2" Padding="8,2" Margin="10,0,0,0">
                             <TextBlock x:Name="DriversCountBadge" Text="Carregando..." FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
                         </Border>
                     </StackPanel>
                     <TextBlock x:Name="UpdateHeaderSubtitle"
-                               Text="Verifica, baixa e instala drivers oficiais assinados (WHQL) pelo Windows Update"
+                               Text="Drivers oficiais via Windows Update (WHQL)"
                                FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0" />
                 </StackPanel>
 
@@ -66,7 +66,7 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE896;" FontFamily="{StaticResource WinIconFont}" FontSize="12"
                                        VerticalAlignment="Center" Margin="0,0,6,0" />
-                            <TextBlock Text="Baixar e Instalar Selecionados" VerticalAlignment="Center" />
+                            <TextBlock Text="Instalar Selecionados" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
 
@@ -88,30 +88,34 @@
                 Background="{DynamicResource WarningBannerBgBrush}"
                 BorderBrush="{DynamicResource WarningBannerBorderBrush}"
                 BorderThickness="1"
-                CornerRadius="6"
+                CornerRadius="3"
                 Padding="12,7"
                 Margin="0,0,0,8">
-            <DockPanel>
-                <Button DockPanel.Dock="Right"
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="&#xE7BA;" FontFamily="{StaticResource WinIconFont}" FontSize="13.5"
+                           Foreground="{DynamicResource WarningIconBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource WarningBannerFgBrush}" VerticalAlignment="Center"
+                           Text="Modo Admin necessário para baixar e instalar drivers automaticamente." />
+                <Button Grid.Column="2"
                         Style="{StaticResource ModernButtonStyle}"
                         Background="{DynamicResource WarningBtnBgBrush}"
                         BorderBrush="{DynamicResource WarningBtnBorderBrush}"
                         Foreground="{DynamicResource WarningBtnFgBrush}"
                         Margin="12,0,0,0"
+                        VerticalAlignment="Center"
                         Click="RequestAdminBtn_Click">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE83D;" FontFamily="{StaticResource WinIconFont}" FontSize="12"
                                    VerticalAlignment="Center" Margin="0,0,6,0" />
-                        <TextBlock Text="Ativar Modo Admin" VerticalAlignment="Center" />
+                        <TextBlock Text="Ativar Admin" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="&#xE7BA;" FontFamily="{StaticResource WinIconFont}" FontSize="13.5"
-                               Foreground="{DynamicResource WarningIconBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
-                    <TextBlock TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource WarningBannerFgBrush}" VerticalAlignment="Center"
-                               Text="Você pode verificar drivers normalmente, mas para baixar e instalar atualizações automaticamente é necessário executar em Modo Admin." />
-                </StackPanel>
-            </DockPanel>
+            </Grid>
         </Border>
 
         <!-- ROW 2: Live Busy Progress Banner -->
@@ -121,7 +125,7 @@
                 Background="{DynamicResource InfoBannerBgBrush}"
                 BorderBrush="{DynamicResource InfoBannerBorderBrush}"
                 BorderThickness="1"
-                CornerRadius="6"
+                CornerRadius="3"
                 Padding="12,8"
                 Margin="0,0,0,8">
             <StackPanel>
@@ -136,7 +140,7 @@
                 Background="{DynamicResource CardBgBrush}"
                 BorderBrush="{DynamicResource BorderMainBrush}"
                 BorderThickness="1"
-                CornerRadius="8"
+                CornerRadius="4"
                 Padding="12,10"
                 Margin="0,0,0,8">
             <StackPanel>
@@ -147,7 +151,7 @@
                                    FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
                     </StackPanel>
                     <TextBlock x:Name="UpdatesResultSummary"
-                               Text="Clique em 'Verificar Atualizações' para consultar drivers oficiais"
+                               Text="Clique em 'Verificar Atualizações'"
                                HorizontalAlignment="Right"
                                FontSize="11"
                                Foreground="{DynamicResource TextMutedBrush}"
@@ -165,7 +169,7 @@
                     </ItemsControl.Template>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="5" Padding="10,6" Margin="0,0,0,5">
+                            <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="3" Padding="10,6" Margin="0,0,0,5">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
@@ -193,7 +197,7 @@
                                     <TextBlock Grid.Column="2" Text="{Binding SizeText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
                                                VerticalAlignment="Center" Margin="0,0,12,0" />
 
-                                    <Border Grid.Column="3" Background="{DynamicResource InfoBadgeBgBrush}" BorderBrush="{DynamicResource InfoBadgeBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="7,2" VerticalAlignment="Center">
+                                    <Border Grid.Column="3" Background="{DynamicResource InfoBadgeBgBrush}" BorderBrush="{DynamicResource InfoBadgeBorderBrush}" BorderThickness="1" CornerRadius="2" Padding="7,2" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding Status}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource InfoBadgeFgBrush}" />
                                     </Border>
                                 </Grid>
@@ -204,7 +208,7 @@
 
                 <!-- Vendor Official Driver Portals -->
                 <DockPanel x:Name="VendorPortalsRow" Margin="0,6,0,0" LastChildFill="False">
-                    <TextBlock DockPanel.Dock="Left" Text="Portais oficiais (drivers Game Ready / BIOS):"
+                    <TextBlock DockPanel.Dock="Left" Text="Sites oficiais:"
                                FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
                     <ItemsControl x:Name="VendorPortalsList">
                         <ItemsControl.ItemsPanel>
@@ -240,7 +244,7 @@
                 Background="{DynamicResource CardBgBrush}"
                 BorderBrush="{DynamicResource BorderMainBrush}"
                 BorderThickness="1"
-                CornerRadius="8"
+                CornerRadius="4"
                 Padding="12,8">
             <Grid>
                 <Grid.RowDefinitions>

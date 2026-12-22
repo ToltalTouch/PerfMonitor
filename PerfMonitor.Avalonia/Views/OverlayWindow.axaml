@@ -15,7 +15,7 @@
     <Border Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"
             BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
             BorderThickness="1"
-            CornerRadius="8"
+            CornerRadius="4"
             Padding="10,8"
             Margin="4">
         <StackPanel Spacing="6">
@@ -25,7 +25,7 @@
             </Grid>
 
             <StackPanel x:Name="MetricsPanel" Orientation="Vertical" Spacing="5">
-                <Border x:Name="CpuTile" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" CornerRadius="5" Padding="10,6" MinWidth="185">
+                <Border x:Name="CpuTile" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" CornerRadius="3" Padding="10,6" MinWidth="185">
                     <StackPanel Spacing="4">
                         <Grid ColumnDefinitions="Auto,*">
                             <TextBlock x:Name="CpuLbl" Text="CPU" FontSize="11" FontWeight="Bold" Foreground="#00A2FF" Margin="0,0,12,0" />
@@ -35,7 +35,7 @@
                     </StackPanel>
                 </Border>
 
-                <Border x:Name="GpuTile" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" CornerRadius="5" Padding="10,6" MinWidth="185">
+                <Border x:Name="GpuTile" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" CornerRadius="3" Padding="10,6" MinWidth="185">
                     <StackPanel Spacing="4">
                         <Grid ColumnDefinitions="Auto,*">
                             <TextBlock x:Name="GpuLbl" Text="GPU" FontSize="11" FontWeight="Bold" Foreground="#76B900" Margin="0,0,12,0" />
@@ -45,7 +45,7 @@
                     </StackPanel>
                 </Border>
 
-                <Border x:Name="RamTile" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" CornerRadius="5" Padding="10,6" MinWidth="185">
+                <Border x:Name="RamTile" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" CornerRadius="3" Padding="10,6" MinWidth="185">
                     <StackPanel Spacing="4">
                         <Grid ColumnDefinitions="Auto,*">
                             <TextBlock Text="Memória" FontSize="11" FontWeight="Bold" Foreground="#8B5CF6" Margin="0,0,12,0" />
@@ -55,7 +55,7 @@
                     </StackPanel>
                 </Border>
 
-                <Border x:Name="DiskTile" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" CornerRadius="5" Padding="10,6" MinWidth="185">
+                <Border x:Name="DiskTile" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" CornerRadius="3" Padding="10,6" MinWidth="185">
                     <StackPanel Spacing="4">
                         <Grid ColumnDefinitions="Auto,*">
                             <TextBlock Text="Disco" FontSize="11" FontWeight="Bold" Foreground="#16A34A" Margin="0,0,12,0" />
@@ -65,7 +65,7 @@
                     </StackPanel>
                 </Border>
 
-                <Border x:Name="NetTile" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" CornerRadius="5" Padding="10,6" MinWidth="185">
+                <Border x:Name="NetTile" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" CornerRadius="3" Padding="10,6" MinWidth="185">
                     <StackPanel Spacing="4">
                         <Grid ColumnDefinitions="Auto,*">
                             <TextBlock Text="Rede" FontSize="11" FontWeight="Bold" Foreground="#D97706" Margin="0,0,12,0" />

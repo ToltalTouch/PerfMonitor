@@ -8,7 +8,7 @@
             Background="{DynamicResource RecessedBgBrush}"
             BorderBrush="{DynamicResource BorderMainBrush}"
             BorderThickness="1"
-            CornerRadius="3"
+            CornerRadius="2"
             SnapsToDevicePixels="True">
         <Grid x:Name="ChartHost" ClipToBounds="True" />
     </Border>

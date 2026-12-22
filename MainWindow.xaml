@@ -18,6 +18,7 @@
         StateChanged="Window_StateChanged"
         PreviewMouseWheel="Window_PreviewMouseWheel"
         PreviewKeyDown="Window_PreviewKeyDown"
+        Deactivated="Window_Deactivated"
         Closing="Window_Closing">
 
     <Grid x:Name="RootZoomGrid">
@@ -127,17 +128,6 @@
                                 </Canvas>
                             </Viewbox>
                             <TextBlock x:Name="NavFansLabel" Text="Controle de Fans" Margin="11,0,0,0" VerticalAlignment="Center" />
-                            <Border x:Name="NavFansCountBadge"
-                                    Background="{DynamicResource ControlBgBrush}"
-                                    BorderBrush="{DynamicResource ControlBorderBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="8"
-                                    Padding="5,0.5"
-                                    Margin="8,0,0,0"
-                                    VerticalAlignment="Center"
-                                    Visibility="Collapsed">
-                                <TextBlock x:Name="NavFansCountText" Text="0" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
-                            </Border>
                         </StackPanel>
                     </RadioButton>
 
@@ -193,13 +183,49 @@
                     </RadioButton>
                 </StackPanel>
 
-                <!-- Bottom Pinned Settings Item (Windows 11 Task Manager style) -->
+                <!-- Bottom Pinned Notifications Dropdown + Settings Item -->
                 <StackPanel DockPanel.Dock="Bottom" VerticalAlignment="Bottom">
                     <Border Height="1" Background="{DynamicResource BorderSubtleBrush}" Margin="8,6" />
+
+                    <!-- Notifications Button -->
+                    <Button x:Name="NavNotificationsBtn"
+                            Height="38"
+                            Margin="4,2"
+                            Padding="12,0,10,0"
+                            HorizontalContentAlignment="Left"
+                            VerticalContentAlignment="Center"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Foreground="{DynamicResource TextSecondaryBrush}"
+                            FontSize="12.5"
+                            Style="{StaticResource ModernButtonStyle}"
+                            ToolTip="Notificações do PerfMonitor"
+                            Click="NavNotificationsBtn_Click">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Grid Width="18" Height="18" VerticalAlignment="Center">
+                                <Viewbox Width="18" Height="18" VerticalAlignment="Center">
+                                    <Canvas Width="24" Height="24">
+                                        <Path Fill="#F59E0B" Data="M 12,22 C 13.1,22 14,21.1 14,20 H 10 C 10,21.1 10.9,22 12,22 Z M 18,16 V 11 C 18,7.93 16.36,5.36 13.5,4.68 V 4 C 13.5,3.17 12.83,2.5 12,2.5 C 11.17,2.5 10.5,3.17 10.5,4 V 4.68 C 7.63,5.36 6,7.92 6,11 V 16 L 4,18 V 19 H 20 V 18 L 18,16 Z" />
+                                    </Canvas>
+                                </Viewbox>
+                                <Ellipse x:Name="NotifUnreadDot"
+                                         Width="7" Height="7"
+                                         Fill="#EF4444"
+                                         Stroke="{DynamicResource SidebarBgBrush}"
+                                         StrokeThickness="1"
+                                         HorizontalAlignment="Right"
+                                         VerticalAlignment="Top"
+                                         Margin="0,-1,-1,0"
+                                         Visibility="Collapsed" />
+                            </Grid>
+                            <TextBlock x:Name="NavNotificationsLabel" Text="Notificações" Margin="11,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
                     <RadioButton x:Name="NavSettingsBtn"
                                  GroupName="SidebarNav"
                                  Style="{StaticResource SidebarNavItemStyle}"
-                                 ToolTip="Configurações — Tema, taxa de atualização, Janela Suspensa e preferências"
+                                 ToolTip="Configurações"
                                  Checked="SidebarNav_Checked"
                                  Tag="Settings">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -231,81 +257,43 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- ROW 0: Clean Minimal Windows Fluent Header Bar -->
+            <!-- ROW 0: Minimal Inline Windows Task Manager Page Title -->
             <Border Grid.Row="0"
-                    Background="{DynamicResource CardBgBrush}"
-                    BorderBrush="{DynamicResource BorderMainBrush}"
-                    BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="12,8"
-                    Margin="0,0,0,8">
+                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="2,0,2,7"
+                    Margin="2,0,2,8">
                 <DockPanel LastChildFill="False">
-                    <!-- Dynamic Page Title -->
-                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,14,2">
-                        <Border Width="30" Height="30" CornerRadius="6" Background="#0067C0" Margin="0,0,10,0">
-                            <TextBlock x:Name="HeaderPageIcon"
-                                       Text="&#xE80F;"
-                                       FontFamily="{StaticResource WinIconFont}"
-                                       FontSize="15"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       Foreground="White" />
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="HeaderPageTitle"
+                                   Text="Visão Geral"
+                                   FontSize="19"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextStrongBrush}"
+                                   VerticalAlignment="Center" />
+                        <Border x:Name="AdminActiveBadge"
+                                Visibility="Collapsed"
+                                Background="{DynamicResource SuccessBadgeBgBrush}"
+                                BorderBrush="{DynamicResource SuccessBadgeBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="3"
+                                Padding="6,1.5"
+                                Margin="10,1,0,0"
+                                VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE83D;" FontFamily="{StaticResource WinIconFont}" FontSize="10"
+                                           Foreground="{DynamicResource SuccessIconBrush}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                <TextBlock Text="Administrador" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBadgeFgBrush}" />
+                            </StackPanel>
                         </Border>
-                        <StackPanel VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock x:Name="HeaderPageTitle" Text="Visão Geral" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
-                                <Border x:Name="AdminActiveBadge"
-                                        Visibility="Collapsed"
-                                        Background="{DynamicResource SuccessBadgeBgBrush}"
-                                        BorderBrush="{DynamicResource SuccessBadgeBorderBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="4"
-                                        Padding="6,1"
-                                        Margin="8,0,0,0"
-                                        VerticalAlignment="Center">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE83D;" FontFamily="{StaticResource WinIconFont}" FontSize="10"
-                                                   Foreground="{DynamicResource SuccessIconBrush}" VerticalAlignment="Center" Margin="0,0,4,0" />
-                                        <TextBlock Text="Administrador" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBadgeFgBrush}" />
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-                            <TextBlock x:Name="SystemSummaryText"
-                                       Text="Gerenciador de Tarefas • Uso e Temperaturas em Tempo Real"
-                                       FontSize="11"
-                                       Foreground="{DynamicResource TextSecondaryBrush}" />
-                        </StackPanel>
                     </StackPanel>
 
-                    <!-- Right Header Area: Hide to Tray + Admin elevation prompt -->
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="HideToTrayHeaderBtn"
-                                ToolTip="Esconder o PerfMonitor na bandeja do sistema (ao lado do relógio)"
-                                Style="{StaticResource ModernButtonStyle}"
-                                Margin="0,2,6,2"
-                                Click="HideToTrayHeaderBtn_Click">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE921;" FontFamily="{StaticResource WinIconFont}" FontSize="11"
-                                           VerticalAlignment="Center" Margin="0,0,6,0" />
-                                <TextBlock Text="Bandeja" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-
-                        <Button x:Name="RestartAdminBtn"
-                                ToolTip="Reiniciar como Administrador (UAC) para habilitar sensores de CPU, placa-mãe, SSD e portas de fans"
-                                Style="{StaticResource ModernButtonStyle}"
-                                Background="{DynamicResource WarningBtnBgBrush}"
-                                BorderBrush="{DynamicResource WarningBtnBorderBrush}"
-                                Foreground="{DynamicResource WarningBtnFgBrush}"
-                                Margin="0,2,0,2"
-                                Click="RestartAdminBtn_Click">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE83D;" FontFamily="{StaticResource WinIconFont}" FontSize="12"
-                                           VerticalAlignment="Center" Margin="0,0,6,0" />
-                                <TextBlock Text="Modo Admin" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
+                    <TextBlock x:Name="MotherboardTempHeaderText"
+                               DockPanel.Dock="Right"
+                               Visibility="Collapsed"
+                               FontSize="11.5"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               VerticalAlignment="Center" />
                 </DockPanel>
             </Border>
 
@@ -323,7 +311,7 @@
                                 Background="{DynamicResource CardBgBrush}"
                                 BorderBrush="#4CC2FF"
                                 BorderThickness="1.5"
-                                CornerRadius="8"
+                                CornerRadius="4"
                                 Padding="12,10"
                                 Margin="4"
                                 Cursor="Hand"
@@ -340,12 +328,12 @@
                                 <Grid>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <Border x:Name="CpuAccentBar" Width="3" Height="16" CornerRadius="1.5" Background="#4CC2FF" Margin="0,0,7,0" />
-                                        <controls:BrandLogoControl x:Name="CpuBrandLogo" Width="22" Height="22" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <controls:BrandLogoControl x:Name="CpuBrandLogo" Height="18" MaxWidth="46" Margin="0,0,7,0" VerticalAlignment="Center" />
                                         <TextBlock x:Name="CpuIconGlyph" Text="&#xE950;" FontFamily="{StaticResource WinIconFont}" FontSize="12"
                                                    Foreground="#4CC2FF" VerticalAlignment="Center" Margin="0,0,5,0" />
                                         <TextBlock Text="CPU" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" VerticalAlignment="Center" />
                                     </StackPanel>
-                                    <Border HorizontalAlignment="Right" Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="7,2">
+                                    <Border HorizontalAlignment="Right" Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="2" Padding="7,2">
                                         <TextBlock x:Name="CpuTempText" Text="Temp: N/D" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
                                     </Border>
                                 </Grid>
@@ -395,7 +383,7 @@
                                 Background="{DynamicResource CardBgBrush}"
                                 BorderBrush="{DynamicResource BorderMainBrush}"
                                 BorderThickness="1.5"
-                                CornerRadius="8"
+                                CornerRadius="4"
                                 Padding="12,10"
                                 Margin="4"
                                 Cursor="Hand"
@@ -413,16 +401,16 @@
                                 <Grid>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <Border x:Name="GpuAccentBar" Width="3" Height="16" CornerRadius="1.5" Background="#00B7C3" Margin="0,0,7,0" />
-                                        <controls:BrandLogoControl x:Name="GpuBrandLogo" Width="22" Height="22" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <controls:BrandLogoControl x:Name="GpuBrandLogo" Height="18" MaxWidth="46" Margin="0,0,7,0" VerticalAlignment="Center" />
                                         <TextBlock x:Name="GpuIconGlyph" Text="&#xE7F4;" FontFamily="{StaticResource WinIconFont}" FontSize="12"
                                                    Foreground="#00B7C3" VerticalAlignment="Center" Margin="0,0,5,0" />
                                         <TextBlock Text="GPU" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" VerticalAlignment="Center" />
                                     </StackPanel>
                                     <WrapPanel HorizontalAlignment="Right">
-                                        <Border Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="6,2" Margin="0,0,4,0" ToolTip="Temperatura do núcleo da GPU">
+                                        <Border Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="2" Padding="6,2" Margin="0,0,4,0" ToolTip="Temperatura do núcleo da GPU">
                                             <TextBlock x:Name="GpuTempText" Text="Core: N/D" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
                                         </Border>
-                                        <Border Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="6,2" ToolTip="Temperatura Hotspot (ponto mais quente da GPU)">
+                                        <Border Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="2" Padding="6,2" ToolTip="Temperatura Hotspot (ponto mais quente da GPU)">
                                             <TextBlock x:Name="GpuHotspotText" Text="Hotspot: N/D" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
                                         </Border>
                                     </WrapPanel>
@@ -477,7 +465,7 @@
                                 Background="{DynamicResource CardBgBrush}"
                                 BorderBrush="{DynamicResource BorderMainBrush}"
                                 BorderThickness="1.5"
-                                CornerRadius="8"
+                                CornerRadius="4"
                                 Padding="12,10"
                                 Margin="4"
                                 Cursor="Hand"
@@ -497,10 +485,10 @@
                                         <TextBlock Text="Memória" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" VerticalAlignment="Center" />
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                        <Border Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="7,2" Margin="0,0,4,0">
+                                        <Border Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="2" Padding="7,2" Margin="0,0,4,0">
                                             <TextBlock x:Name="RamSpeedBadgeText" Text="— MHz" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource RamAccentTextBrush}" />
                                         </Border>
-                                        <Border x:Name="RamTempBadge" Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="7,2" Visibility="Collapsed">
+                                        <Border x:Name="RamTempBadge" Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="2" Padding="7,2" Visibility="Collapsed">
                                             <TextBlock x:Name="RamTempText" Text="N/D" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
                                         </Border>
                                     </StackPanel>
@@ -545,7 +533,7 @@
                                 Background="{DynamicResource CardBgBrush}"
                                 BorderBrush="{DynamicResource BorderMainBrush}"
                                 BorderThickness="1.5"
-                                CornerRadius="8"
+                                CornerRadius="4"
                                 Padding="12,10"
                                 Margin="4"
                                 Cursor="Hand"
@@ -566,7 +554,7 @@
                                                    Foreground="#6CCB5F" VerticalAlignment="Center" Margin="0,0,5,0" />
                                         <TextBlock Text="Disco" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" VerticalAlignment="Center" />
                                     </StackPanel>
-                                    <Border HorizontalAlignment="Right" Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="7,2">
+                                    <Border HorizontalAlignment="Right" Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="2" Padding="7,2">
                                         <TextBlock x:Name="DiskTempText" Text="Temp: N/D" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
                                     </Border>
                                 </Grid>
@@ -604,7 +592,7 @@
                                 Background="{DynamicResource CardBgBrush}"
                                 BorderBrush="{DynamicResource BorderMainBrush}"
                                 BorderThickness="1.5"
-                                CornerRadius="8"
+                                CornerRadius="4"
                                 Padding="12,10"
                                 Margin="4">
                             <Grid>
@@ -623,7 +611,7 @@
                                                    Foreground="#E08B3E" VerticalAlignment="Center" Margin="0,0,5,0" />
                                         <TextBlock Text="Rede" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" VerticalAlignment="Center" />
                                     </StackPanel>
-                                    <Border HorizontalAlignment="Right" Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="7,2">
+                                    <Border HorizontalAlignment="Right" Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="2" Padding="7,2">
                                         <TextBlock x:Name="NetPercentText" Text="0,0%" FontSize="10.5" FontWeight="SemiBold" Foreground="#E08B3E" />
                                     </Border>
                                 </Grid>
@@ -682,7 +670,7 @@
                     Background="{DynamicResource CardBgBrush}"
                     BorderBrush="{DynamicResource BorderMainBrush}"
                     BorderThickness="1"
-                    CornerRadius="8"
+                    CornerRadius="4"
                     Padding="12,8">
                 <Grid>
                     <Grid.RowDefinitions>
@@ -698,7 +686,7 @@
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextStrongBrush}"
                                        VerticalAlignment="Center" />
-                            <Border Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="7,1.5" Margin="10,0,0,0">
+                            <Border Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="2" Padding="7,1.5" Margin="10,0,0,0">
                                 <TextBlock x:Name="ProcessCountBadge" Text="0 aplicativos" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </Border>
                         </StackPanel>
@@ -1009,6 +997,108 @@
                            FontSize="11"
                            Foreground="{DynamicResource TextMutedBrush}"
                            VerticalAlignment="Center" />
+            </Grid>
+        </Grid>
+
+        <!-- IN-WINDOW NOTIFICATIONS FLYOUT LAYER (Crisp ClearType text + click-outside backdrop) -->
+        <Grid x:Name="NotificationsOverlayLayer"
+              Grid.Column="0"
+              Grid.ColumnSpan="2"
+              Panel.ZIndex="100"
+              Visibility="Collapsed"
+              TextOptions.TextFormattingMode="Display"
+              TextOptions.TextRenderingMode="ClearType">
+            <!-- Transparent full-window click catcher: clicking anywhere outside closes the flyout -->
+            <Border Background="Transparent"
+                    MouseDown="NotificationsBackdrop_MouseDown" />
+
+            <!-- Crisp Notification Panel anchored beside the sidebar Notifications button -->
+            <Grid x:Name="NotificationsPanelHost"
+                  Width="320"
+                  MaxHeight="360"
+                  HorizontalAlignment="Left"
+                  VerticalAlignment="Bottom"
+                  Margin="204,0,0,50"
+                  UseLayoutRounding="True"
+                  SnapsToDevicePixels="True">
+                <!-- Sibling shadow layer (never wraps text so ClearType stays 100% sharp!) -->
+                <Border Background="{DynamicResource PopupBgBrush}"
+                        CornerRadius="3"
+                        IsHitTestVisible="False">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="14" ShadowDepth="2" Color="#000000" Opacity="0.28" />
+                    </Border.Effect>
+                </Border>
+
+                <!-- Crisp Foreground Card -->
+                <Border Background="{DynamicResource PopupBgBrush}"
+                        BorderBrush="{DynamicResource BorderMainBrush}"
+                        BorderThickness="1"
+                        CornerRadius="3"
+                        Padding="12,10">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Notificações" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" VerticalAlignment="Center" />
+                                <TextBlock x:Name="NotifCountText" Text="" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="6,1,0,0" />
+                            </StackPanel>
+                            <Button DockPanel.Dock="Right"
+                                    Content="Limpar"
+                                    Style="{StaticResource ModernButtonStyle}"
+                                    Padding="8,2.5"
+                                    FontSize="11"
+                                    HorizontalAlignment="Right"
+                                    Click="ClearNotificationsBtn_Click" />
+                        </DockPanel>
+
+                        <Border Grid.Row="1" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="0,8,0,0">
+                            <Grid>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="285">
+                                    <ItemsControl x:Name="NotificationsList">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="{DynamicResource SubCardBgBrush}"
+                                                        BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="2"
+                                                        Padding="8,6"
+                                                        Margin="0,0,0,5">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <Border Grid.Column="0" Width="3" CornerRadius="1" Background="{Binding AccentHex}" Margin="0,1,8,1" />
+                                                        <StackPanel Grid.Column="1">
+                                                            <DockPanel>
+                                                                <TextBlock DockPanel.Dock="Right" Text="{Binding TimeText}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                                                                <TextBlock Text="{Binding Title}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" TextTrimming="CharacterEllipsis" />
+                                                            </DockPanel>
+                                                            <TextBlock Text="{Binding Message}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+
+                                <TextBlock x:Name="NotificationsEmptyText"
+                                           Text="Nenhuma notificação."
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource TextMutedBrush}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Margin="0,18" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
             </Grid>
         </Grid>
     </Grid>

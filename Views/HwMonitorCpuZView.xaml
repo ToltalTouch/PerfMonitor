@@ -13,7 +13,7 @@
             <Setter Property="Background" Value="{DynamicResource SubCardBgBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="CornerRadius" Value="2" />
             <Setter Property="Padding" Value="9,5" />
             <Setter Property="Margin" Value="0,0,6,6" />
         </Style>
@@ -68,7 +68,7 @@
                 Background="{DynamicResource CardBgBrush}"
                 BorderBrush="{DynamicResource BorderMainBrush}"
                 BorderThickness="1"
-                CornerRadius="8"
+                CornerRadius="4"
                 Padding="12,8"
                 Margin="0,0,0,8">
             <DockPanel LastChildFill="False">
@@ -135,7 +135,7 @@
                 Background="{DynamicResource CardBgBrush}"
                 BorderBrush="{DynamicResource BorderMainBrush}"
                 BorderThickness="1"
-                CornerRadius="8"
+                CornerRadius="4"
                 Padding="12,8">
             <Grid>
                 <Grid.RowDefinitions>
@@ -156,7 +156,7 @@
                     </WrapPanel>
 
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="8,3" Margin="0,0,8,0">
+                        <Border Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="2" Padding="8,3" Margin="0,0,8,0">
                             <TextBlock x:Name="SensorCountText" Text="0 sensores" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
                         </Border>
 
@@ -254,14 +254,14 @@
             <StackPanel>
 
                 <!-- CPU-Z BLOCK 1: PROCESSOR & LIVE CLOCKS & CACHES -->
-                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,0,10">
+                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="14,12" Margin="0,0,0,10">
                     <StackPanel>
                         <DockPanel Margin="0,0,0,10">
                             <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
                                 <Border x:Name="CpuZAccentBar" Width="3.5" Height="18" CornerRadius="1.5" Background="#4CC2FF" Margin="0,0,8,0" />
                                 <TextBlock Text="CPU — Identificação, Instruções e Relógios" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" VerticalAlignment="Center" />
                             </StackPanel>
-                            <controls:BrandLogoControl DockPanel.Dock="Right" x:Name="CpuZBrandLogo" Width="34" Height="34" VerticalAlignment="Center" />
+                            <controls:BrandLogoControl DockPanel.Dock="Right" x:Name="CpuZBrandLogo" Height="22" MaxWidth="60" VerticalAlignment="Center" />
                         </DockPanel>
 
                         <!-- Identification Grid -->
@@ -336,7 +336,7 @@
                             </Grid.ColumnDefinitions>
 
                             <!-- Live Clocks & Voltage -->
-                            <Border Grid.Column="0" Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="11,9">
+                            <Border Grid.Column="0" Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="3" Padding="11,9">
                                 <StackPanel>
                                     <TextBlock Text="Relógios e Tensão (Tempo Real)" FontSize="11.5" FontWeight="SemiBold" Foreground="#60CDFF" Margin="0,0,0,8" />
                                     <UniformGrid Columns="2">
@@ -361,7 +361,7 @@
                             </Border>
 
                             <!-- Cache Hierarchy -->
-                            <Border Grid.Column="2" Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="11,9">
+                            <Border Grid.Column="2" Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="3" Padding="11,9">
                                 <StackPanel>
                                     <TextBlock Text="Hierarquia de Cache" FontSize="11.5" FontWeight="SemiBold" Foreground="#60CDFF" Margin="0,0,0,6" />
                                     <ItemsControl x:Name="CzCachesList">
@@ -389,7 +389,7 @@
                 <!-- CPU-Z BLOCK 2: MAINBOARD + MEMORY & SPD -->
                 <UniformGrid Columns="2" Margin="0,0,0,10">
                     <!-- Mainboard & BIOS -->
-                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,5,0">
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="14,12" Margin="0,0,5,0">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                 <Border Width="3.5" Height="16" CornerRadius="1.5" Background="#60CDFF" Margin="0,0,8,0" />
@@ -438,7 +438,7 @@
                     </Border>
 
                     <!-- Memory General & SPD Slot Selector -->
-                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="5,0,0,0">
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="14,12" Margin="5,0,0,0">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                 <Border Width="3.5" Height="16" CornerRadius="1.5" Background="#B469F5" Margin="0,0,8,0" />
@@ -503,7 +503,7 @@
                 </UniformGrid>
 
                 <!-- CPU-Z BLOCK 3: GRAPHICS (GPU) -->
-                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,0,4">
+                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="14,12" Margin="0,0,0,4">
                     <StackPanel>
                         <DockPanel Margin="0,0,0,8">
                             <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
@@ -512,7 +512,7 @@
                             </StackPanel>
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                 <ComboBox x:Name="CzGpuCombo" Width="260" Height="26" Margin="0,0,10,0" SelectionChanged="CzGpuCombo_SelectionChanged" />
-                                <controls:BrandLogoControl x:Name="CzGpuBrandLogo" Width="30" Height="30" VerticalAlignment="Center" />
+                                <controls:BrandLogoControl x:Name="CzGpuBrandLogo" Height="22" MaxWidth="60" VerticalAlignment="Center" />
                             </StackPanel>
                         </DockPanel>
 

@@ -19,6 +19,10 @@
   <ItemGroup>
     <Resource Include="Assets\app_icon.ico" />
     <Resource Include="Assets\app_icon_light.ico" />
+    <Resource Include="Assets\logo_intel.png" />
+    <Resource Include="Assets\logo_nvidia.png" />
+    <Resource Include="Assets\logo_amd_light.png" />
+    <Resource Include="Assets\logo_amd_dark.png" />
   </ItemGroup>
 
   <ItemGroup>

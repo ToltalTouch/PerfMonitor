@@ -51,14 +51,14 @@ public partial class SettingsView : UserControl
 
         if (isAdmin)
         {
-            AdminStatusTitle.Text = "Executando como Administrador";
-            AdminStatusSubtitle.Text = "Todos os sensores de hardware (CPU, GPU, placa-mãe, SSD e portas de fans) estão liberados.";
+            AdminStatusTitle.Text = "Modo Administrador ativo";
+            AdminStatusSubtitle.Text = "Sensores e controle de fans liberados.";
             SettingsAdminBtn.Visibility = Visibility.Collapsed;
         }
         else
         {
-            AdminStatusTitle.Text = "Executando como Usuário Padrão";
-            AdminStatusSubtitle.Text = "Reinicie como Administrador para liberar temperaturas da CPU/placa-mãe e o controle das portas de fans da placa-mãe.";
+            AdminStatusTitle.Text = "Usuário padrão";
+            AdminStatusSubtitle.Text = "Ative o Modo Admin para liberar todos os sensores e fans.";
             SettingsAdminBtn.Visibility = Visibility.Visible;
         }
 
@@ -96,7 +96,7 @@ public partial class SettingsView : UserControl
     private void UpdateThemeSubtitle()
     {
         string winTheme = ThemeManager.IsWindowsDarkMode() ? "Escuro" : "Claro";
-        ThemeModeSubtitle.Text = $"Tema atual do Windows: {winTheme} • Pode ser alterado manualmente ou acompanhado automaticamente";
+        ThemeModeSubtitle.Text = $"Windows: {winTheme} • Manual ou automático";
     }
 
     private void ThemeModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)

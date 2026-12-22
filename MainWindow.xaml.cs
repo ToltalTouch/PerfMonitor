@@ -63,7 +63,10 @@ public partial class MainWindow : Window
     private readonly OverlaySettings _overlaySettings;
     private readonly DispatcherTimer _updateTimer;
     private readonly BulkProcessCollection _processItems = [];
+    private readonly ObservableCollection<AppNotification> _notifications = [];
     private readonly TrayIconService _trayIconService;
+    private DateTime _lastCpuTempAlertUtc = DateTime.MinValue;
+    private DateTime _lastGpuTempAlertUtc = DateTime.MinValue;
 
     private SolidColorBrush _cpuBrandBrush = CpuAccentBrush;
     private SolidColorBrush _gpuBrandBrush = GpuAccentBrush;
@@ -108,6 +111,7 @@ public partial class MainWindow : Window
         _hardwareService = new HardwareMonitorService();
         _processService = new ProcessMonitorService();
         ProcessesGrid.ItemsSource = _processItems;
+        NotificationsList.ItemsSource = _notifications;
 
         _updateTimer = new DispatcherTimer
         {
@@ -117,19 +121,26 @@ public partial class MainWindow : Window
 
         // Wire FanControlPage events
         FanControlPage.RequestAdminElevation += (_, _) => RestartAdminBtn_Click(this, new RoutedEventArgs());
-        FanControlPage.StatusMessage += (_, msg) => StatusText.Text = msg;
-        FanControlPage.FanCountChanged += (_, count) =>
+        FanControlPage.StatusMessage += (_, msg) =>
         {
-            NavFansCountText.Text = count.ToString();
-            NavFansCountBadge.Visibility = !_overlaySettings.SidebarCollapsed && count > 0
-                ? Visibility.Visible
-                : Visibility.Collapsed;
+            StatusText.Text = msg;
+            AddNotification("Controle de Fans", msg, "info");
         };
 
         // Wire HardwareSpecsPage, HwMonitorCpuZPage & DriversPage events
         HardwareSpecsPage.StatusMessage += (_, msg) => StatusText.Text = msg;
         HwMonitorCpuZPage.StatusMessage += (_, msg) => StatusText.Text = msg;
-        DriversPage.StatusMessage += (_, msg) => StatusText.Text = msg;
+        DriversPage.StatusMessage += (_, msg) =>
+        {
+            StatusText.Text = msg;
+            if (msg.Contains("disponíve", StringComparison.OrdinalIgnoreCase) ||
+                msg.Contains("instalad", StringComparison.OrdinalIgnoreCase) ||
+                msg.Contains("atualizad", StringComparison.OrdinalIgnoreCase) ||
+                msg.Contains("Erro", StringComparison.OrdinalIgnoreCase))
+            {
+                AddNotification("Drivers", msg, msg.Contains("Erro", StringComparison.OrdinalIgnoreCase) ? "warn" : "info");
+            }
+        };
         DriversPage.RequestAdminElevation += (_, _) => RestartAdminBtn_Click(this, new RoutedEventArgs());
 
         // Wire SettingsPage events
@@ -162,7 +173,6 @@ public partial class MainWindow : Window
 
         if (_hardwareService.IsAdministrator)
         {
-            RestartAdminBtn.Visibility = Visibility.Collapsed;
             AdminActiveBadge.Visibility = Visibility.Visible;
             Title = "Gerenciador de Tarefas — PerfMonitor [Administrador]";
         }
@@ -172,14 +182,19 @@ public partial class MainWindow : Window
             ApplyActivePage(ActivePage.Overview);
             UpdateResponsiveCardLayout(GetLogicalContentWidth());
             HighlightActiveCard();
-            StatusText.Text = "Inicializando sensores de hardware e portas de fans...";
+            StatusText.Text = "Carregando sensores...";
             await Task.Run(() => _hardwareService.Initialize());
 
             FanControlPage.Initialize(_hardwareService, _overlaySettings);
 
             StatusText.Text = _hardwareService.IsAdministrator
-                ? $"Executando como Administrador — {FanControlPage.DetectedFanCount} porta(s) de fan detectada(s)."
-                : "Dica: clique em 'Modo Admin' para desbloquear temperaturas da CPU, placa-mãe e portas de fans.";
+                ? $"Modo Admin • {FanControlPage.DetectedFanCount} fan(s) detectada(s)."
+                : "Ative o Modo Admin em Configurações para liberar todos os sensores e fans.";
+
+            if (_hardwareService.IsAdministrator)
+                AddNotification("PerfMonitor iniciado", $"Modo Administrador ativo ({FanControlPage.DetectedFanCount} fan(s) detectada(s)).", "ok");
+            else
+                AddNotification("Modo padrão", "Ative 'Abrir como Admin' em Configurações para liberar sensores da placa-mãe e fans.", "warn");
 
             await RefreshDataAsync();
             _updateTimer.Start();
@@ -203,11 +218,6 @@ public partial class MainWindow : Window
         {
             _lastNonMinimizedState = WindowState;
         }
-    }
-
-    private void HideToTrayHeaderBtn_Click(object sender, RoutedEventArgs e)
-    {
-        HideToTray();
     }
 
     private void HideToTray()
@@ -286,6 +296,7 @@ public partial class MainWindow : Window
         NavHardwareLabel.Visibility = labelVis;
         NavHwMonitorLabel.Visibility = labelVis;
         NavDriversLabel.Visibility = labelVis;
+        NavNotificationsLabel.Visibility = labelVis;
         NavSettingsLabel.Visibility = labelVis;
 
         // Center icons cleanly when collapsed so nothing is ever clipped
@@ -294,16 +305,15 @@ public partial class MainWindow : Window
 
         SidebarToggleBtn.HorizontalContentAlignment = alignment;
         SidebarToggleBtn.Padding = padding;
+        NavNotificationsBtn.HorizontalContentAlignment = alignment;
+        NavNotificationsBtn.Padding = padding;
+        NotificationsPanelHost.Margin = new Thickness(collapsed ? 64 : 204, 0, 0, 50);
 
         foreach (RadioButton navBtn in new[] { NavOverviewBtn, NavDashboardBtn, NavProcessesBtn, NavFansBtn, NavHardwareBtn, NavHwMonitorBtn, NavDriversBtn, NavSettingsBtn })
         {
             navBtn.HorizontalContentAlignment = alignment;
             navBtn.Padding = padding;
         }
-
-        NavFansCountBadge.Visibility = !collapsed && FanControlPage.DetectedFanCount > 0
-            ? Visibility.Visible
-            : Visibility.Collapsed;
 
         if (save)
         {
@@ -364,7 +374,6 @@ public partial class MainWindow : Window
         switch (page)
         {
             case ActivePage.Overview:
-                HeaderPageIcon.Text = "\uE80F";
                 HeaderPageTitle.Text = "Visão Geral";
                 DashboardHintText.Text = "• Clique em um card para rankear processos • Arraste o divisor abaixo para redimensionar";
                 ToggleProcessesBtn.Visibility = Visibility.Visible;
@@ -397,8 +406,7 @@ public partial class MainWindow : Window
                 break;
 
             case ActivePage.Dashboard:
-                HeaderPageIcon.Text = "\uE9D9";
-                HeaderPageTitle.Text = "Dashboard Detalhado";
+                HeaderPageTitle.Text = "Dashboard";
 
                 DashboardScrollViewer.Visibility = Visibility.Collapsed;
                 MainGridSplitter.Visibility = Visibility.Collapsed;
@@ -415,8 +423,7 @@ public partial class MainWindow : Window
                 break;
 
             case ActivePage.Processes:
-                HeaderPageIcon.Text = "\uE71D";
-                HeaderPageTitle.Text = "Processos e Ranking";
+                HeaderPageTitle.Text = "Processos";
                 ToggleProcessesBtn.Visibility = Visibility.Collapsed;
 
                 DashboardScrollViewer.Visibility = Visibility.Collapsed;
@@ -432,7 +439,6 @@ public partial class MainWindow : Window
                 break;
 
             case ActivePage.Fans:
-                HeaderPageIcon.Text = "\uE9CA";
                 HeaderPageTitle.Text = "Controle de Fans";
 
                 DashboardScrollViewer.Visibility = Visibility.Collapsed;
@@ -450,8 +456,7 @@ public partial class MainWindow : Window
                 break;
 
             case ActivePage.Hardware:
-                HeaderPageIcon.Text = "\uE950";
-                HeaderPageTitle.Text = "Peças do Computador";
+                HeaderPageTitle.Text = "Peças do PC";
 
                 DashboardScrollViewer.Visibility = Visibility.Collapsed;
                 MainGridSplitter.Visibility = Visibility.Collapsed;
@@ -470,7 +475,6 @@ public partial class MainWindow : Window
                 break;
 
             case ActivePage.HwMonitor:
-                HeaderPageIcon.Text = "\uE9D2";
                 HeaderPageTitle.Text = "HWMonitor & CPU-Z";
 
                 DashboardScrollViewer.Visibility = Visibility.Collapsed;
@@ -490,8 +494,7 @@ public partial class MainWindow : Window
                 break;
 
             case ActivePage.Drivers:
-                HeaderPageIcon.Text = "\uE896";
-                HeaderPageTitle.Text = "Drivers e Atualizações";
+                HeaderPageTitle.Text = "Drivers";
 
                 DashboardScrollViewer.Visibility = Visibility.Collapsed;
                 MainGridSplitter.Visibility = Visibility.Collapsed;
@@ -510,7 +513,6 @@ public partial class MainWindow : Window
                 break;
 
             case ActivePage.Settings:
-                HeaderPageIcon.Text = "\uE713";
                 HeaderPageTitle.Text = "Configurações";
 
                 DashboardScrollViewer.Visibility = Visibility.Collapsed;
@@ -556,6 +558,13 @@ public partial class MainWindow : Window
 
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (e.Key == Key.Escape && NotificationsOverlayLayer.Visibility == Visibility.Visible)
+        {
+            NotificationsOverlayLayer.Visibility = Visibility.Collapsed;
+            e.Handled = true;
+            return;
+        }
+
         if (!Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
             return;
 
@@ -775,12 +784,87 @@ public partial class MainWindow : Window
         }
     }
 
+    private void NavNotificationsBtn_Click(object sender, RoutedEventArgs e)
+    {
+        bool open = NotificationsOverlayLayer.Visibility != Visibility.Visible;
+        NotificationsOverlayLayer.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        if (open)
+            NotifUnreadDot.Visibility = Visibility.Collapsed;
+    }
+
+    private void NotificationsBackdrop_MouseDown(object sender, MouseButtonEventArgs e)
+    {
+        NotificationsOverlayLayer.Visibility = Visibility.Collapsed;
+    }
+
+    private void Window_Deactivated(object? sender, EventArgs e)
+    {
+        if (NotificationsOverlayLayer.Visibility == Visibility.Visible)
+            NotificationsOverlayLayer.Visibility = Visibility.Collapsed;
+    }
+
+    private void ClearNotificationsBtn_Click(object sender, RoutedEventArgs e)
+    {
+        _notifications.Clear();
+        NotifUnreadDot.Visibility = Visibility.Collapsed;
+        NotifCountText.Text = string.Empty;
+        NotificationsEmptyText.Visibility = Visibility.Visible;
+    }
+
+    private void AddNotification(string title, string message, string level = "info")
+    {
+        if (string.IsNullOrWhiteSpace(message)) return;
+
+        string accent = level switch
+        {
+            "ok" => "#16A34A",
+            "warn" => "#F59E0B",
+            "alert" => "#EF4444",
+            _ => "#0078D4"
+        };
+
+        _notifications.Insert(0, new AppNotification
+        {
+            Title = title,
+            Message = message,
+            Timestamp = DateTime.Now,
+            AccentHex = accent
+        });
+
+        while (_notifications.Count > 40)
+            _notifications.RemoveAt(_notifications.Count - 1);
+
+        NotificationsEmptyText.Visibility = Visibility.Collapsed;
+        NotifCountText.Text = $"({_notifications.Count})";
+
+        if (NotificationsOverlayLayer.Visibility != Visibility.Visible)
+            NotifUnreadDot.Visibility = Visibility.Visible;
+    }
+
     private void UpdateHardwareUi(HardwareSnapshot s)
     {
-        string mbPart = s.MotherboardTemperatureC.HasValue
-            ? $" • Placa-mãe: {s.MotherboardTemperatureC.Value:F1} °C"
-            : string.Empty;
-        SystemSummaryText.Text = $"Atualizado às {s.Timestamp:HH:mm:ss}{mbPart}";
+        if (s.MotherboardTemperatureC.HasValue)
+        {
+            MotherboardTempHeaderText.Text = $"Placa-mãe: {s.MotherboardTemperatureC.Value:F1} °C";
+            MotherboardTempHeaderText.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            MotherboardTempHeaderText.Visibility = Visibility.Collapsed;
+        }
+
+        // High-temperature alerts into the Notifications menu (cooldown 5 min)
+        var nowUtc = DateTime.UtcNow;
+        if (s.CpuTemperatureC.HasValue && s.CpuTemperatureC.Value >= 85 && (nowUtc - _lastCpuTempAlertUtc).TotalMinutes >= 5)
+        {
+            _lastCpuTempAlertUtc = nowUtc;
+            AddNotification("Temperatura alta (CPU)", $"CPU atingiu {s.CpuTemperatureC.Value:F1} °C.", "alert");
+        }
+        if (s.GpuTemperatureC.HasValue && s.GpuTemperatureC.Value >= 85 && (nowUtc - _lastGpuTempAlertUtc).TotalMinutes >= 5)
+        {
+            _lastGpuTempAlertUtc = nowUtc;
+            AddNotification("Temperatura alta (GPU)", $"GPU atingiu {s.GpuTemperatureC.Value:F1} °C.", "alert");
+        }
 
         // --- CPU ---
         ApplyCpuBrandTheme(s.CpuName);

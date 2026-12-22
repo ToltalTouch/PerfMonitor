@@ -32,7 +32,7 @@
                 Background="{DynamicResource CardBgBrush}"
                 BorderBrush="{DynamicResource BorderMainBrush}"
                 BorderThickness="1"
-                CornerRadius="8"
+                CornerRadius="4"
                 Padding="12,10"
                 Margin="0,0,0,8">
             <DockPanel LastChildFill="False">
@@ -84,11 +84,11 @@
                 <!-- CPU + Motherboard Row -->
                 <UniformGrid Columns="2" Margin="0,0,0,8">
                     <!-- CPU -->
-                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="14,11" Margin="0,0,4,0">
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="14,11" Margin="0,0,4,0">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                 <Border x:Name="CpuSpecAccentBar" Width="3" Height="16" CornerRadius="1.5" Background="#4CC2FF" Margin="0,0,8,0" />
-                                <controls:BrandLogoControl x:Name="CpuSpecBrandLogo" Width="24" Height="24" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <controls:BrandLogoControl x:Name="CpuSpecBrandLogo" Height="18" MaxWidth="48" Margin="0,0,8,0" VerticalAlignment="Center" />
                                 <TextBlock x:Name="CpuSpecIconGlyph" Text="&#xE950;" FontFamily="{StaticResource WinIconFont}" FontSize="13"
                                            Foreground="#4CC2FF" VerticalAlignment="Center" Margin="0,0,6,0" />
                                 <TextBlock Text="Processador (CPU)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" VerticalAlignment="Center" />
@@ -100,7 +100,7 @@
                     </Border>
 
                     <!-- Motherboard & BIOS -->
-                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="14,11" Margin="4,0,0,0">
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="14,11" Margin="4,0,0,0">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                 <Border Width="3" Height="15" CornerRadius="1.5" Background="#60CDFF" Margin="0,0,8,0" />
@@ -116,7 +116,7 @@
                 </UniformGrid>
 
                 <!-- GPU(s) Card -->
-                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="14,11" Margin="0,0,0,8">
+                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="14,11" Margin="0,0,0,8">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                             <Border Width="3" Height="15" CornerRadius="1.5" Background="#00B7C3" Margin="0,0,8,0" />
@@ -128,7 +128,7 @@
                         <ItemsControl x:Name="GpusList">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,6">
+                                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="3" Padding="12,8" Margin="0,0,0,6">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="2*" />
@@ -137,7 +137,7 @@
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
                                             <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="0,0,10,0" VerticalAlignment="Center">
-                                                <controls:BrandLogoControl Brand="{Binding Brand}" Width="26" Height="26" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                                <controls:BrandLogoControl Brand="{Binding Brand}" Height="20" MaxWidth="52" Margin="0,0,10,0" VerticalAlignment="Center" />
                                                 <StackPanel VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding Model}" FontSize="12.5" FontWeight="SemiBold" Foreground="{Binding BrandColorHex}" TextWrapping="Wrap" />
                                                     <TextBlock Text="{Binding Manufacturer}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
@@ -164,14 +164,14 @@
                 </Border>
 
                 <!-- RAM Modules Card -->
-                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="14,11" Margin="0,0,0,8">
+                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="14,11" Margin="0,0,0,8">
                     <StackPanel>
                         <DockPanel Margin="0,0,0,8">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Border Width="3" Height="15" CornerRadius="1.5" Background="#B469F5" Margin="0,0,8,0" />
                                 <TextBlock Text="Memória RAM (Pentes Instalados)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
                             </StackPanel>
-                            <Border HorizontalAlignment="Right" Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="8,2">
+                            <Border HorizontalAlignment="Right" Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="2" Padding="8,2">
                                 <TextBlock x:Name="RamSummaryBadge" Text="—" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource RamAccentTextBrush}" />
                             </Border>
                         </DockPanel>
@@ -179,7 +179,7 @@
                         <ItemsControl x:Name="RamSticksList">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="12,7" Margin="0,0,0,5">
+                                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="3" Padding="12,7" Margin="0,0,0,5">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="1.2*" />
@@ -221,7 +221,7 @@
                 </Border>
 
                 <!-- Storage Drives Card -->
-                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="14,11" Margin="0,0,0,8">
+                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="14,11" Margin="0,0,0,8">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                             <Border Width="3" Height="15" CornerRadius="1.5" Background="#6CCB5F" Margin="0,0,8,0" />
@@ -233,7 +233,7 @@
                         <ItemsControl x:Name="DisksList">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="12,7" Margin="0,0,0,5">
+                                    <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="3" Padding="12,7" Margin="0,0,0,5">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="2.1*" />
@@ -273,7 +273,7 @@
                 <!-- Network + Audio + Monitors + System Row -->
                 <UniformGrid Columns="2" Margin="0,0,0,4">
                     <!-- Network & Audio -->
-                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="14,11" Margin="0,0,4,0">
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="14,11" Margin="0,0,4,0">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                 <Border Width="3" Height="15" CornerRadius="1.5" Background="#E08B3E" Margin="0,0,8,0" />
@@ -285,7 +285,7 @@
                             <ItemsControl x:Name="NetworkList" Margin="0,0,0,8">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="4" Padding="8,5" Margin="0,0,0,4">
+                                        <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="2" Padding="8,5" Margin="0,0,0,4">
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Name}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
                                                 <TextBlock FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}">
@@ -319,7 +319,7 @@
                     </Border>
 
                     <!-- Monitors & Operating System -->
-                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="14,11" Margin="4,0,0,0">
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="14,11" Margin="4,0,0,0">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                 <Border Width="3" Height="15" CornerRadius="1.5" Background="#60CDFF" Margin="0,0,8,0" />
@@ -334,7 +334,7 @@
                             <ItemsControl x:Name="MonitorsList">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="4" Padding="8,5" Margin="0,0,0,4">
+                                        <Border Background="{DynamicResource SubCardBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="2" Padding="8,5" Margin="0,0,0,4">
                                             <TextBlock FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}">
                                                 <Run Text="{Binding Name}" FontWeight="SemiBold" />
                                                 <Run Text="  ·  Fabricante: " Foreground="{DynamicResource TextMutedBrush}" />

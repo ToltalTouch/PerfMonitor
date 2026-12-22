@@ -31,7 +31,7 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="4"
+                                CornerRadius="2"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
@@ -65,7 +65,7 @@
                 Background="{DynamicResource CardBgBrush}"
                 BorderBrush="{DynamicResource BorderMainBrush}"
                 BorderThickness="1"
-                CornerRadius="8"
+                CornerRadius="4"
                 Padding="12,10"
                 Margin="0,0,0,8">
             <DockPanel LastChildFill="False">
@@ -74,27 +74,27 @@
                         <TextBlock Text="&#xE9CA;" FontFamily="{StaticResource WinIconFont}" FontSize="15"
                                    Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
                         <TextBlock Text="Controlador de Fans" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" />
-                        <Border Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="8,2" Margin="10,0,0,0">
+                        <Border Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="2" Padding="8,2" Margin="10,0,0,0">
                             <TextBlock x:Name="PortsSummaryText" Text="0 portas detectadas" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
                         </Border>
                     </StackPanel>
                     <TextBlock x:Name="PortsBreakdownText"
-                               Text="Detecta automaticamente portas da placa-mãe, ventoinhas da GPU e controladores conectados"
+                               Text="Ventoinhas da placa-mãe e GPU"
                                FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3,0,0" />
                 </StackPanel>
 
                 <WrapPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                     <CheckBox x:Name="RestoreOnExitCheck"
-                              Content="Restaurar auto ao fechar"
-                              ToolTip="Devolve todas as fans ao controle automático da BIOS/driver ao fechar o programa"
+                              Content="Auto ao fechar"
+                              ToolTip="Restaura o controle automático da BIOS/driver ao fechar"
                               Style="{StaticResource ModernCheckBoxStyle}"
                               Margin="0,3,12,3"
                               Checked="FanOptionCheck_Changed"
                               Unchecked="FanOptionCheck_Changed" />
 
                     <CheckBox x:Name="ApplyOnStartupCheck"
-                              Content="Aplicar perfis ao iniciar"
-                              ToolTip="Reaplica automaticamente suas velocidades manuais e curvas salvas ao abrir o programa"
+                              Content="Aplicar ao iniciar"
+                              ToolTip="Reaplica perfis salvos ao abrir o programa"
                               Style="{StaticResource ModernCheckBoxStyle}"
                               Margin="0,3,14,3"
                               Checked="FanOptionCheck_Changed"
@@ -135,31 +135,34 @@
                 Background="{DynamicResource WarningBannerBgBrush}"
                 BorderBrush="{DynamicResource WarningBannerBorderBrush}"
                 BorderThickness="1"
-                CornerRadius="6"
+                CornerRadius="3"
                 Padding="12,8"
                 Margin="0,0,0,8">
-            <DockPanel>
-                <Button DockPanel.Dock="Right"
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="&#xE7BA;" FontFamily="{StaticResource WinIconFont}" FontSize="14"
+                           Foreground="{DynamicResource WarningIconBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource WarningBannerFgBrush}" VerticalAlignment="Center"
+                           Text="Modo Admin necessário para detectar e controlar as fans da placa-mãe." />
+                <Button Grid.Column="2"
                         Style="{StaticResource ModernButtonStyle}"
                         Background="{DynamicResource WarningBtnBgBrush}"
                         BorderBrush="{DynamicResource WarningBtnBorderBrush}"
                         Foreground="{DynamicResource WarningBtnFgBrush}"
                         Margin="12,0,0,0"
+                        VerticalAlignment="Center"
                         Click="RequestAdminBtn_Click">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE83D;" FontFamily="{StaticResource WinIconFont}" FontSize="12"
                                    VerticalAlignment="Center" Margin="0,0,6,0" />
-                        <TextBlock Text="Ativar Modo Admin" VerticalAlignment="Center" />
+                        <TextBlock Text="Ativar Admin" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
-
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="&#xE7BA;" FontFamily="{StaticResource WinIconFont}" FontSize="14"
-                               Foreground="{DynamicResource WarningIconBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
-                    <TextBlock TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource WarningBannerFgBrush}" VerticalAlignment="Center"
-                               Text="Sem privilégios de Administrador, o Windows só libera as ventoinhas da GPU. Ative o Modo Admin para detectar e controlar também todas as portas de fans da placa-mãe (CPU_FAN, SYS_FAN, etc.)." />
-                </StackPanel>
-            </DockPanel>
+            </Grid>
         </Border>
 
         <!-- ROW 2: Fan Ports Cards Grid -->
@@ -180,7 +183,7 @@
                                     Background="{DynamicResource CardBgBrush}"
                                     BorderBrush="{DynamicResource BorderMainBrush}"
                                     BorderThickness="1"
-                                    CornerRadius="8"
+                                    CornerRadius="4"
                                     Padding="14,11"
                                     Margin="0,0,10,10">
                                 <StackPanel>
@@ -208,7 +211,7 @@
                                                 Background="{DynamicResource AppBgBrush}"
                                                 BorderBrush="{DynamicResource BorderMainBrush}"
                                                 BorderThickness="1"
-                                                CornerRadius="4"
+                                                CornerRadius="2"
                                                 Padding="7,2"
                                                 Margin="6,0,0,0">
                                             <TextBlock Text="{Binding Category}"
@@ -247,7 +250,7 @@
                                     <Border Background="{DynamicResource SubCardBgBrush}"
                                             BorderBrush="{DynamicResource BorderSubtleBrush}"
                                             BorderThickness="1"
-                                            CornerRadius="6"
+                                            CornerRadius="3"
                                             Padding="10,8"
                                             Margin="0,0,0,10">
                                         <StackPanel>
@@ -307,7 +310,7 @@
                                                 Background="{DynamicResource SubCardBgBrush}"
                                                 BorderBrush="{DynamicResource BorderSubtleBrush}"
                                                 BorderThickness="1"
-                                                CornerRadius="6"
+                                                CornerRadius="3"
                                                 Padding="10,8">
                                             <StackPanel>
                                                 <Grid Margin="0,0,0,4">
@@ -341,7 +344,7 @@
                                                 Background="{DynamicResource SubCardBgBrush}"
                                                 BorderBrush="{DynamicResource BorderSubtleBrush}"
                                                 BorderThickness="1"
-                                                CornerRadius="6"
+                                                CornerRadius="3"
                                                 Padding="10,8">
                                             <StackPanel>
                                                 <Grid Margin="0,0,0,8">
@@ -430,7 +433,7 @@
                                     <Border Background="{DynamicResource SubCardBgBrush}"
                                             BorderBrush="{DynamicResource BorderSubtleBrush}"
                                             BorderThickness="1"
-                                            CornerRadius="4"
+                                            CornerRadius="2"
                                             Padding="8,5">
                                         <Border.Style>
                                             <Style TargetType="Border">
@@ -442,7 +445,7 @@
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
-                                        <TextBlock Text="Porta somente leitura (sensor de RPM sem canal PWM exposto)"
+                                        <TextBlock Text="Somente leitura (sem controle PWM)"
                                                    FontSize="10.5"
                                                    Foreground="{DynamicResource TextMutedBrush}"
                                                    TextWrapping="Wrap" />
@@ -459,7 +462,7 @@
                         Background="{DynamicResource CardBgBrush}"
                         BorderBrush="{DynamicResource BorderMainBrush}"
                         BorderThickness="1"
-                        CornerRadius="8"
+                        CornerRadius="4"
                         Padding="24"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
@@ -469,7 +472,7 @@
                                    Foreground="#60CDFF" HorizontalAlignment="Center" Margin="0,0,0,10" />
                         <TextBlock Text="Nenhuma porta de fan detectada" FontSize="15" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextStrongBrush}" HorizontalAlignment="Center" Margin="0,0,0,6" />
-                        <TextBlock Text="Tente ativar o Modo Admin para liberar o acesso aos chips Super I/O da placa-mãe ou clique em Re-escanear."
+                        <TextBlock Text="Ative o Modo Admin ou clique em Re-escanear."
                                    FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Center" TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>

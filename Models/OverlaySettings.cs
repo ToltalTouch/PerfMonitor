@@ -32,6 +32,7 @@ public sealed class OverlaySettings : INotifyPropertyChanged
     private AppThemeMode _themeMode = AppThemeMode.System;
     private bool _hideToTrayOnMinimize;
     private bool _hideToTrayOnClose;
+    private bool _runAsAdminOnStartup;
 
     public bool ShowCpu
     {
@@ -151,6 +152,12 @@ public sealed class OverlaySettings : INotifyPropertyChanged
     {
         get => _hideToTrayOnClose;
         set => SetField(ref _hideToTrayOnClose, value);
+    }
+
+    public bool RunAsAdminOnStartup
+    {
+        get => _runAsAdminOnStartup;
+        set => SetField(ref _runAsAdminOnStartup, value);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

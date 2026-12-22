@@ -12,7 +12,7 @@
             <Setter Property="Background" Value="{DynamicResource SubCardBgBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="CornerRadius" Value="3" />
             <Setter Property="Padding" Value="10,8" />
             <Setter Property="Margin" Value="4" />
         </Style>
@@ -24,12 +24,12 @@
         <StackPanel>
 
             <!-- SECTION 1: CPU (Uso | Temperatura | Consumo W) -->
-            <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,10">
+            <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="12,10" Margin="0,0,0,10">
                 <StackPanel>
                     <DockPanel Margin="4,0,4,8" LastChildFill="False">
                         <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
                             <Border x:Name="CpuAccentBar" Width="3.5" Height="18" CornerRadius="1.5" Background="#4CC2FF" Margin="0,0,8,0" />
-                            <controls:BrandLogoControl x:Name="CpuBrandLogo" Width="26" Height="26" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <controls:BrandLogoControl x:Name="CpuBrandLogo" Height="20" MaxWidth="54" Margin="0,0,8,0" VerticalAlignment="Center" />
                             <TextBlock x:Name="CpuIconGlyph" Text="&#xE950;" FontFamily="{StaticResource WinIconFont}" FontSize="14"
                                        Foreground="#4CC2FF" VerticalAlignment="Center" Margin="0,0,6,0" />
                             <TextBlock Text="CPU" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" VerticalAlignment="Center" />
@@ -88,12 +88,12 @@
             </Border>
 
             <!-- SECTION 2: GPU (Uso | Temperatura Core+Hotspot | VRAM | Consumo W) -->
-            <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,10">
+            <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="12,10" Margin="0,0,0,10">
                 <StackPanel>
                     <DockPanel Margin="4,0,4,8" LastChildFill="False">
                         <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
                             <Border x:Name="GpuAccentBar" Width="3.5" Height="18" CornerRadius="1.5" Background="#00B7C3" Margin="0,0,8,0" />
-                            <controls:BrandLogoControl x:Name="GpuBrandLogo" Width="26" Height="26" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <controls:BrandLogoControl x:Name="GpuBrandLogo" Height="20" MaxWidth="54" Margin="0,0,8,0" VerticalAlignment="Center" />
                             <TextBlock x:Name="GpuIconGlyph" Text="&#xE7F4;" FontFamily="{StaticResource WinIconFont}" FontSize="14"
                                        Foreground="#00B7C3" VerticalAlignment="Center" Margin="0,0,6,0" />
                             <TextBlock Text="GPU" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextStrongBrush}" VerticalAlignment="Center" />
@@ -173,7 +173,7 @@
             </Border>
 
             <!-- SECTION 3: MEMÓRIA RAM (Uso | Temperatura) -->
-            <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,10">
+            <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="12,10" Margin="0,0,0,10">
                 <StackPanel>
                     <DockPanel Margin="4,0,4,8" LastChildFill="False">
                         <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
@@ -220,7 +220,7 @@
             </Border>
 
             <!-- SECTION 4: DISCO (Atividade | Temperatura | Transferência L+E) -->
-            <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,10">
+            <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="12,10" Margin="0,0,0,10">
                 <StackPanel>
                     <DockPanel Margin="4,0,4,8" LastChildFill="False">
                         <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
@@ -280,7 +280,7 @@
             </Border>
 
             <!-- SECTION 5: REDE (Download | Upload) -->
-            <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,4">
+            <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderMainBrush}" BorderThickness="1" CornerRadius="4" Padding="12,10" Margin="0,0,0,4">
                 <StackPanel>
                     <DockPanel Margin="4,0,4,8" LastChildFill="False">
                         <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
